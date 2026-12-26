@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brandillion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --bg:#eef2f6;
+    --surface:#ffffff;
+    --surface-2:#f6f8fa;
+    --text:#1c2430;
+    --text-muted:#5b6577;
+    --accent:#ff8a3d;
+    --accent-ink:#7a3c0c;
+    --border:#d8dee6;
+    --good:#2a8f5c;
+    --bad:#c4473f;
+    --shadow: 0 1px 2px rgba(20,30,50,.06), 0 8px 24px rgba(20,30,50,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1220;
+      --surface:#141d2e;
+      --surface-2:#101828;
+      --text:#e7ecf3;
+      --text-muted:#94a1b5;
+      --accent:#ff9a52;
+      --accent-ink:#2a1708;
+      --border:#253349;
+      --good:#4cc885;
+      --bad:#ff7a70;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1220;
+    --surface:#141d2e;
+    --surface-2:#101828;
+    --text:#e7ecf3;
+    --text-muted:#94a1b5;
+    --accent:#ff9a52;
+    --accent-ink:#2a1708;
+    --border:#253349;
+    --good:#4cc885;
+    --bad:#ff7a70;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Work Sans', system-ui, sans-serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:28px 20px 64px;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .logo{
+    font-family:'Unbounded', sans-serif;
+    font-weight:800;
+    font-size:28px;
+    letter-spacing:-0.01em;
+  }
+  .logo span{ color:var(--accent); }
+  .tagline{
+    font-size:13px;
+    color:var(--text-muted);
+    font-weight:500;
+  }
+  .date-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:5px 12px;
+    background:var(--surface);
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width:720px){
+    .layout{ grid-template-columns:1fr; }
+    .tower-wrap{ order:-1; }
+  }
+
+  /* --- altitude tower: deliberately fixed-palette, depicts real sky bands in both themes --- */
+  .tower-wrap{
+    position:sticky;
+    top:20px;
+    background:#070b14;
+    border-radius:18px;
+    padding:14px 10px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.06);
+  }
+  .tower{
+    position:relative;
+    height:460px;
+    border-radius:12px;
+    overflow:hidden;
+    background:linear-gradient(
+      to top,
+      #cfe8ff 0%, #9fd0f5 7%,
+      #6fb3e8 24%,
+      #3f6fc9 48%,
+      #27347f 72%,
+      #120a2e 92%,
+      #04030a 100%
+    );
+  }
+  .tower .stars{
+    position:absolute; inset:0 0 55% 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 10%, #fff, transparent),
+      radial-gradient(1px 1px at 60% 20%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 80% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 10% 35%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 40%, #fff, transparent);
+    opacity:.8;
+  }
+  .band{
+    position:absolute; left:0; right:0;
+    display:flex; align-items:center; justify-content:flex-end;
+    padding-right:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    letter-spacing:.04em;
+    color:rgba(255,255,255,.55);
+    text-transform:uppercase;
+    border-top:1px dashed rgba(255,255,255,.14);
+  }
+  .marker{
+    position:absolute;
+    left:50%;
+    transform:translate(-50%, 50%);
+    width:22px; height:22px;
+    transition:bottom 700ms cubic-bezier(.2,.8,.2,1);
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+  }
+  .tower-label{
+    text-align:center;
+    color:#dfe7f5;
+    font-family:'Unbounded', sans-serif;
+    font-size:11px;
+    font-weight:700;
+    margin-top:10px;
+    letter-spacing:.02em;
+  }
+  .tower-sub{
+    text-align:center;
+    color:#8b97b3;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    margin-top:3px;
+  }
+
+  .score-row{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .score-tile{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 16px;
+    box-shadow:var(--shadow);
+    flex:1;
+    min-width:140px;
+  }
+  .score-tile .k{
+    font-size:11px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-weight:600;
+  }
+  .score-tile .v{
+    font-family:'IBM Plex Mono', monospace;
+    font-variant-numeric:tabular-nums;
+    font-size:22px;
+    font-weight:600;
+    margin-top:2px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+  @media (max-width:640px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .icon{
+    width:36px; height:36px;
+    border-radius:10px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .icon svg{ width:20px; height:20px; stroke:var(--text); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .cat-name{
+    font-family:'Unbounded', sans-serif;
+    font-weight:700;
+    font-size:15px;
+  }
+  .cat-sub{
+    font-size:11px;
+    color:var(--text-muted);
+  }
+
+  .input-row{
+    display:flex;
+    gap:8px;
+  }
+  input[type=text]{
+    flex:1;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    border-radius:9px;
+    padding:9px 11px;
+    font-size:14px;
+    font-family:inherit;
+  }
+  input[type=text]:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  button{
+    font-family:'Unbounded', sans-serif;
+    font-weight:600;
+    font-size:12px;
+    border:none;
+    border-radius:9px;
+    padding:0 16px;
+    cursor:pointer;
+    background:var(--accent);
+    color:var(--accent-ink);
+  }
+  button:disabled{ opacity:.45; cursor:default; }
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text);
+  }
+
+  .result{
+    border-radius:9px;
+    padding:9px 11px;
+    font-size:12.5px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .result.valid{ background:color-mix(in srgb, var(--good) 14%, var(--surface)); }
+  .result.invalid{ background:color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+  .result .line1{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+  }
+  .result .reason{ color:var(--text-muted); }
+  .pending{
+    font-size:12px;
+    color:var(--text-muted);
+    font-style:italic;
+  }
+
+  .banner{
+    background:var(--surface-2);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:12.5px;
+    color:var(--text-muted);
+  }
+
+  .summary{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .summary h2{
+    font-family:'Unbounded', sans-serif;
+    font-size:18px;
+    margin:0;
+  }
+  .share-box{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    white-space:pre;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+    line-height:1.5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">brand<span>illion</span></div>
+      <div class="tagline">name a brand. climb the sky.</div>
+    </div>
+    <div class="date-chip" id="dateChip"></div>
+  </header>
+
+  <div id="offlineBanner" class="banner" hidden>
+    Live AI judging isn't wired up in this local build (that needs a backend call to an LLM), so guesses are being checked against a small built-in brand list instead. See the README for how to connect a real judge.
+  </div>
+
+  <div class="score-row">
+    <div class="score-tile">
+      <div class="k">Altitude score</div>
+      <div class="v" id="scoreVal">0 / 120</div>
+    </div>
+    <div class="score-tile">
+      <div class="k">Current layer</div>
+      <div class="v" id="layerVal">Troposphere</div>
+    </div>
+    <div class="score-tile">
+      <div class="k">Answered</div>
+      <div class="v" id="answeredVal">0 / 8</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="tower-wrap">
+      <div class="tower" id="tower">
+        <div class="stars"></div>
+        <div id="bandLabels"></div>
+        <svg class="marker" id="marker" viewBox="0 0 24 24" style="bottom:0%">
+          <circle cx="12" cy="12" r="10" fill="#ff8a3d" stroke="#7a3c0c" stroke-width="1"/>
+          <circle cx="12" cy="12" r="4" fill="#7a3c0c"/>
+        </svg>
+      </div>
+      <div class="tower-label" id="towerLayerLabel">Troposphere</div>
+      <div class="tower-sub" id="towerScoreLabel">0 pts</div>
+    </div>
+
+    <div>
+      <div class="grid" id="cardGrid"></div>
+
+      <div class="summary" id="summary" hidden>
+        <h2 id="summaryTitle"></h2>
+        <div id="summaryBody"></div>
+        <div class="share-box" id="shareBox"></div>
+        <div style="display:flex; gap:8px;">
+          <button id="copyBtn">Copy result</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  // ---------- category pool ----------
+  const ICONS = {
+    table: `<path d="M3 7h18M5 7v12M19 7v12M3 11h18"/>`,
+    sofa: `<path d="M4 12v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M4 12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2"/><path d="M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/><path d="M4 15h16"/>`,
+    car: `<path d="M4 16l1.5-5a2 2 0 0 1 1.9-1.4h9.2A2 2 0 0 1 18.5 11L20 16"/><rect x="2.5" y="16" width="19" height="3.5" rx="1"/><circle cx="7" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>`,
+    eyepatch: `<circle cx="9" cy="10" r="3"/><path d="M12 10h8M3 4l6 6M3 16l6-6"/>`,
+    watch: `<circle cx="12" cy="12" r="5"/><path d="M12 7V4h0M12 17v3M9 3h6M9 21h6"/>`,
+    keyboard: `<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h0M9 10h0M12 10h0M15 10h0M18 10h0M6 14h2M9.5 14h5M16.5 14h2"/>`,
+    headphones: `<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/>`,
+    bottle: `<path d="M10 2h4v3l2 2v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7l2-2z"/><path d="M8 11h8"/>`,
+    backpack: `<path d="M7 9a5 5 0 0 1 10 0v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><rect x="9.5" y="13" width="5" height="4" rx="1"/>`,
+    sneaker: `<path d="M3 17c0-2 1-3 2.5-3.8L13 9c1-.6 2-.6 2.7.2l1.3 1.6c.8.9 2 1.4 3.2 1.4H21v3a2 2 0 0 1-2 2H4a1 1 0 0 1-1-1z"/><path d="M5.5 13.5V9"/>`,
+    sunglasses: `<circle cx="6.5" cy="12" r="3.2"/><circle cx="17.5" cy="12" r="3.2"/><path d="M9.7 11h4.6M3 10l1-1.5M21 10l-1-1.5"/>`,
+    umbrella: `<path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 11v8a2 2 0 0 1-2 2"/>`,
+    bicycle: `<circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M6 17l4-9h4l4 9M10 8h3M9 17h7l-3-6"/>`,
+    toaster: `<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M8 12v3M12 12v3M16 12v3"/>`,
+    blender: `<path d="M8 3h8l-1 9H9z"/><rect x="7" y="12" width="10" height="7" rx="1.5"/><path d="M9 15.5h6"/>`,
+    vacuum: `<rect x="5" y="4" width="6" height="11" rx="2"/><path d="M8 15v2a2 2 0 0 0 2 2h2a4 4 0 0 0 4-4v-3"/><circle cx="16" cy="18" r="1.6"/>`,
+    lamp: `<path d="M7 4h10l-2 6H9z"/><path d="M12 10v8M8 20h8"/>`
+  };
+
+  const POOL = [
+    {name:"Table", icon:ICONS.table},
+    {name:"Sofa", icon:ICONS.sofa},
+    {name:"Car", icon:ICONS.car},
+    {name:"Eye Patch", icon:ICONS.eyepatch},
+    {name:"Watch", icon:ICONS.watch},
+    {name:"Keyboard", icon:ICONS.keyboard},
+    {name:"Headphones", icon:ICONS.headphones},
+    {name:"Water Bottle", icon:ICONS.bottle},
+    {name:"Backpack", icon:ICONS.backpack},
+    {name:"Sneakers", icon:ICONS.sneaker},
+    {name:"Sunglasses", icon:ICONS.sunglasses},
+    {name:"Umbrella", icon:ICONS.umbrella},
+    {name:"Bicycle", icon:ICONS.bicycle},
+    {name:"Toaster", icon:ICONS.toaster},
+    {name:"Blender", icon:ICONS.blender},
+    {name:"Vacuum", icon:ICONS.vacuum},
+    {name:"Desk Lamp", icon:ICONS.lamp}
+  ];
+
+  function hashStr(s){
+    let h = 1779033703 ^ s.length;
+    for (let i=0;i<s.length;i++){
+      h = Math.imul(h ^ s.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return () => {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      h ^= h >>> 16;
+      return h >>> 0;
+    };
+  }
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const todayStr = new Date().toISOString().slice(0,10);
+  const seedFn = hashStr("brandillion-" + todayStr);
+  const rand = mulberry32(seedFn());
+
+  function seededShuffle(arr){
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const todaysCategories = seededShuffle(POOL).slice(0, 8);
+
+  document.getElementById('dateChip').textContent =
+    new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+
+  // ---------- layers ----------
+  const LAYERS = [
+    { name:"Troposphere", min:0,  max:23  },
+    { name:"Stratosphere", min:24, max:47  },
+    { name:"Mesosphere",   min:48, max:71  },
+    { name:"Thermosphere", min:72, max:95  },
+    { name:"Exosphere",    min:96, max:120 }
+  ];
+  const MAX_SCORE = 120;
+  const PER_Q_MAX = 15;
+
+  function layerFor(score){
+    for (const l of LAYERS){ if (score <= l.max) return l; }
+    return LAYERS[LAYERS.length - 1];
+  }
+
+  // band labels on tower (reverse order, bottom = troposphere)
+  const bandLabelsEl = document.getElementById('bandLabels');
+  const bandCount = LAYERS.length;
+  LAYERS.slice().reverse().forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'band';
+    div.style.height = (100 / bandCount) + '%';
+    div.style.top = (i * 100 / bandCount) + '%';
+    div.textContent = l.name;
+    bandLabelsEl.appendChild(div);
+  });
+
+  // ---------- state ----------
+  const STORAGE_KEY = 'brandillion_' + todayStr;
+  let state = loadState();
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    }catch(e){}
+    return { answers: todaysCategories.map(() => null) };
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  // ---------- judging ----------
+  // On claude.ai Artifacts, `sample` below resolves to the live "ask Claude" capability.
+  // In a plain browser (like this local build), window.claude doesn't exist, so this
+  // always falls through to the small built-in brand list in FALLBACK_COMMON instead.
+  let sample = null;
+  (async () => {
+    try{
+      sample = await window.claude.use("sample");
+    }catch(e){ sample = null; }
+    if (!sample){
+      document.getElementById('offlineBanner').hidden = false;
+    }
+  })();
+
+  const FALLBACK_COMMON = {
+    "table": ["ikea","ashley furniture","wayfair"],
+    "sofa": ["ikea","ashley furniture","la-z-boy"],
+    "car": ["toyota","honda","ford","bmw"],
+    "eye patch": ["bausch + lomb","curad"],
+    "watch": ["rolex","casio","fossil","apple"],
+    "keyboard": ["logitech","dell","apple","razer"],
+    "headphones": ["sony","bose","apple","beats"],
+    "water bottle": ["hydroflask","stanley","nalgene","camelbak"],
+    "backpack": ["jansport","north face","herschel"],
+    "sneakers": ["nike","adidas","new balance"],
+    "sunglasses": ["ray-ban","oakley"],
+    "umbrella": ["totes"],
+    "bicycle": ["trek","specialized","schwinn"],
+    "toaster": ["cuisinart","black+decker","hamilton beach"],
+    "blender": ["vitamix","ninja","nutribullet"],
+    "vacuum": ["dyson","shark","bissell"],
+    "desk lamp": ["ikea"]
+  };
+
+  async function judge(category, brand){
+    if (sample){
+      const prompt =
+`You are judging one guess in a daily brand-naming game called Brandillion.
+Category: "${category}"
+Player's guessed brand: "${brand}"
+
+1. Decide if this is a real brand that genuinely makes or sells products in this category. Be lenient about capitalization or minor spelling, but reject brands that clearly don't belong to this category, and reject gibberish or non-brand text.
+2. If valid, score "rarity" 1-100: how UNCOMMON this brand would be as a guess for this category among people broadly familiar with it. 1 = almost everyone would say this brand first. 100 = genuinely obscure/niche, only specialists would know it. If not valid, rarity must be 0.
+3. One short reason (under 12 words).
+
+Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rarity": number, "reason": string}`;
+      try{
+        const result = await sample.json(prompt);
+        return {
+          valid: !!result.valid,
+          normalized: result.normalized || brand,
+          rarity: Math.max(0, Math.min(100, Number(result.rarity) || 0)),
+          reason: result.reason || ""
+        };
+      }catch(e){
+        return { valid:false, normalized:brand, rarity:0, reason:"Couldn't reach the judge — try again." };
+      }
+    } else {
+      const key = category.toLowerCase();
+      const list = FALLBACK_COMMON[key] || [];
+      const guess = brand.trim().toLowerCase();
+      const isCommon = list.some(b => guess.includes(b) || b.includes(guess));
+      const looksPlausible = guess.length > 1 && /[a-z]/i.test(guess);
+      if (isCommon) return { valid:true, normalized:brand, rarity:12, reason:"Well-known pick for this category." };
+      if (looksPlausible) return { valid:true, normalized:brand, rarity:65, reason:"Offline mode: assumed valid, guessed rarity." };
+      return { valid:false, normalized:brand, rarity:0, reason:"Doesn't look like a brand name." };
+    }
+  }
+
+  // ---------- render ----------
+  const grid = document.getElementById('cardGrid');
+
+  function render(){
+    grid.innerHTML = '';
+    todaysCategories.forEach((cat, idx) => {
+      const ans = state.answers[idx];
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const head = document.createElement('div');
+      head.className = 'card-head';
+      head.innerHTML = `
+        <div class="icon"><svg viewBox="0 0 24 24">${cat.icon}</svg></div>
+        <div>
+          <div class="cat-name">${cat.name}</div>
+          <div class="cat-sub">name a brand that makes this</div>
+        </div>`;
+      card.appendChild(head);
+
+      if (ans && ans.done){
+        const r = document.createElement('div');
+        r.className = 'result ' + (ans.valid ? 'valid' : 'invalid');
+        r.innerHTML = `
+          <div class="line1"><span>${escapeHtml(ans.normalized)}</span><span>${ans.valid ? '+' + ans.points + ' pts' : '0 pts'}</span></div>
+          <div class="reason">${escapeHtml(ans.reason)}${ans.valid ? ' · rarity ' + ans.rarity : ''}</div>`;
+        card.appendChild(r);
+      } else {
+        const row = document.createElement('div');
+        row.className = 'input-row';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = 'e.g. a brand name...';
+        input.autocomplete = 'off';
+        const btn = document.createElement('button');
+        btn.textContent = 'Guess';
+
+        const submit = async () => {
+          const val = input.value.trim();
+          if (!val) return;
+          input.disabled = true;
+          btn.disabled = true;
+          btn.textContent = '...';
+          const judged = await judge(cat.name, val);
+          const points = judged.valid ? Math.max(1, Math.round(judged.rarity / 100 * PER_Q_MAX)) : 0;
+          state.answers[idx] = {
+            done:true,
+            brand: val,
+            normalized: judged.normalized,
+            valid: judged.valid,
+            rarity: judged.rarity,
+            reason: judged.reason,
+            points
+          };
+          saveState();
+          render();
+          updateScore();
+        };
+
+        btn.addEventListener('click', submit);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+
+        row.appendChild(input);
+        row.appendChild(btn);
+        card.appendChild(row);
+      }
+
+      grid.appendChild(card);
+    });
+
+    maybeShowSummary();
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function currentTotal(){
+    return state.answers.reduce((sum, a) => sum + (a && a.done ? a.points : 0), 0);
+  }
+  function answeredCount(){
+    return state.answers.filter(a => a && a.done).length;
+  }
+
+  function updateScore(){
+    const total = currentTotal();
+    const layer = layerFor(total);
+    document.getElementById('scoreVal').textContent = total + ' / ' + MAX_SCORE;
+    document.getElementById('layerVal').textContent = layer.name;
+    document.getElementById('answeredVal').textContent = answeredCount() + ' / 8';
+    document.getElementById('towerLayerLabel').textContent = layer.name;
+    document.getElementById('towerScoreLabel').textContent = total + ' pts';
+
+    const pct = Math.min(100, (total / MAX_SCORE) * 100);
+    document.getElementById('marker').style.bottom = pct + '%';
+  }
+
+  function shareGrid(){
+    const chars = ['░','▒','▓','█'];
+    const blocks = state.answers.map(a => {
+      if (!a || !a.done || !a.valid) return '·';
+      const frac = a.points / PER_Q_MAX;
+      const idx = Math.min(3, Math.floor(frac * 4));
+      return chars[idx];
+    });
+    return blocks.join(' ');
+  }
+
+  function maybeShowSummary(){
+    const summary = document.getElementById('summary');
+    if (answeredCount() < 8){ summary.hidden = true; return; }
+    const total = currentTotal();
+    const layer = layerFor(total);
+    summary.hidden = false;
+    document.getElementById('summaryTitle').textContent = 'You reached the ' + layer.name;
+    document.getElementById('summaryBody').textContent =
+      'Final score: ' + total + ' / ' + MAX_SCORE + ' across 8 categories.';
+    const dateLabel = new Date().toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    document.getElementById('shareBox').textContent =
+      'Brandillion ' + dateLabel + '\n' + layer.name + ' · ' + total + '/' + MAX_SCORE + '\n' + shareGrid();
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const text = document.getElementById('shareBox').textContent;
+    try{
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copyBtn');
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    }catch(e){}
+  });
+
+  render();
+  updateScore();
+})();
+</script>
+</body>
+</html>
