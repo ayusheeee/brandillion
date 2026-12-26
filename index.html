@@ -66,8 +66,72 @@
     bottom:0%;
     transform:translate(-50%, 50%);
     width:30px; height:30px;
-    transition:bottom 1100ms cubic-bezier(.2,.8,.2,1);
+    transition:bottom 1400ms cubic-bezier(.2,.8,.2,1), transform 300ms ease, filter 300ms ease;
     filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));
+  }
+  .marker.climbing{
+    transform:translate(-50%, 50%) scale(1.2) rotate(-8deg);
+    filter:drop-shadow(0 0 12px rgba(255,138,61,.85)) drop-shadow(0 3px 6px rgba(0,0,0,.6));
+  }
+
+  /* ---------- ambient birds + planes ---------- */
+  .bird-wrap{
+    position:absolute;
+    left:0;
+    animation-name:flyBird;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  .bird-wrap svg{
+    display:block;
+    width:26px; height:14px;
+    color:rgba(255,255,255,.7);
+    animation:flap .7s ease-in-out infinite;
+  }
+  @keyframes flyBird{
+    from{ transform:translateX(-10vw); }
+    to{ transform:translateX(110vw); }
+  }
+  @keyframes flap{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-3px); }
+  }
+  .plane-wrap{
+    position:absolute;
+    left:0;
+    display:flex;
+    align-items:center;
+    animation-name:flyPlane;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  .plane-wrap .trail{
+    width:90px; height:2px;
+    background:linear-gradient(to left, rgba(255,255,255,.4), transparent);
+  }
+  .plane-wrap svg{
+    width:20px; height:20px;
+    color:rgba(255,255,255,.85);
+    flex-shrink:0;
+  }
+  @keyframes flyPlane{
+    from{ transform:translateX(-15vw); }
+    to{ transform:translateX(115vw); }
+  }
+
+  @keyframes panelIn{
+    from{ opacity:0; transform:translateY(16px) scale(.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes gainPop{
+    from{ opacity:0; transform:scale(.7); }
+    to{ opacity:1; transform:scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bird-wrap, .plane-wrap, .bird-wrap svg, .panel, .gain, .marker{
+      animation:none !important;
+      transition:none !important;
+    }
   }
   .layer-ladder{
     position:fixed;
@@ -157,6 +221,7 @@
     align-items:center;
     text-align:center;
     gap:16px;
+    animation:panelIn 420ms cubic-bezier(.2,.8,.2,1);
   }
   .panel h1{
     font-family:'Unbounded', sans-serif;
@@ -270,6 +335,7 @@
     font-size:28px;
     font-weight:600;
     font-variant-numeric:tabular-nums;
+    animation:gainPop 500ms cubic-bezier(.2,.8,.2,1);
   }
   .gain.zero{ color:var(--text-muted); font-size:20px; }
 
@@ -325,6 +391,26 @@
 
 <div class="sky" id="sky">
   <div class="stars"></div>
+
+  <div class="bird-wrap" style="top:74%; animation-duration:17s; animation-delay:0s;">
+    <svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <div class="bird-wrap" style="top:79%; animation-duration:22s; animation-delay:-7s;">
+    <svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <div class="bird-wrap" style="top:69%; animation-duration:14s; animation-delay:-3s;">
+    <svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  </div>
+
+  <div class="plane-wrap" style="top:36%; animation-duration:28s; animation-delay:-5s;">
+    <div class="trail"></div>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+  </div>
+  <div class="plane-wrap" style="top:50%; animation-duration:34s; animation-delay:-18s;">
+    <div class="trail"></div>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+  </div>
+
   <svg class="marker" id="marker" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="10" fill="#ff8a3d" stroke="#3a1c05" stroke-width="1"/>
     <circle cx="12" cy="12" r="4" fill="#3a1c05"/>
@@ -487,21 +573,45 @@
     return i === -1 ? 8 : i;
   }
 
+  let lastMarkerTotal = 0;
+
   function updateHud(){
     const total = currentTotal();
     const layer = layerFor(total);
     document.getElementById('hudAltitude').textContent = total.toLocaleString() + ' m';
     document.getElementById('hudLayer').textContent = layer.name;
-    document.getElementById('hudRound').textContent = Math.min(answeredCount()+ (firstUnanswered()<8?0:0), 8) + ' / 8';
     document.getElementById('hudRound').textContent = answeredCount() + ' / 8';
 
-    const pct = Math.min(100, (total / DISPLAY_MAX) * 100);
-    document.getElementById('marker').style.bottom = pct + '%';
+    // sqrt scale spreads the climb across the whole sky instead of
+    // cramming troposphere/stratosphere/mesosphere into a sliver at
+    // the bottom (their real boundaries are tiny next to the exosphere).
+    const pct = Math.min(100, (Math.sqrt(total) / Math.sqrt(DISPLAY_MAX)) * 100);
+    const marker = document.getElementById('marker');
+    marker.style.bottom = pct + '%';
+
+    if (total > lastMarkerTotal){
+      marker.classList.add('climbing');
+      setTimeout(() => marker.classList.remove('climbing'), 1400);
+    }
+    lastMarkerTotal = total;
 
     const activeIdx = layerIndexFor(total);
     ladderEl.querySelectorAll('.rung').forEach(r => {
       r.classList.toggle('active', Number(r.dataset.idx) === activeIdx);
     });
+  }
+
+  function animateNumber(el, from, to, duration, suffix, prefix){
+    prefix = prefix || '';
+    const start = performance.now();
+    function tick(now){
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(from + (to - from) * eased);
+      el.textContent = prefix + val.toLocaleString() + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
 
   // ---------- judging ----------
@@ -748,10 +858,14 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
           <div class="headline">${ans.brand ? escapeHtml(ans.normalized || ans.brand) : 'No answer'}</div>
           <div class="meta">${escapeHtml(ans.reason)}${ans.valid ? ' · rarity ' + ans.rarity + '/100' : ''}</div>
         </div>
-        <div class="gain ${ans.heightGained ? '' : 'zero'}">${ans.heightGained ? '+' + ans.heightGained.toLocaleString() + ' m' : '+0 m'}</div>
+        <div class="gain ${ans.heightGained ? '' : 'zero'}" id="gainVal">+0 m</div>
         <p>Total altitude: <b>${total.toLocaleString()} m</b> — currently in the <b>${layer.name}</b>.</p>
         <button id="nextBtn">${isLast ? 'See final results' : 'Next category'}</button>
       </div>`;
+
+    if (ans.heightGained){
+      animateNumber(document.getElementById('gainVal'), 0, ans.heightGained, 900, ' m', '+');
+    }
 
     document.getElementById('nextBtn').addEventListener('click', () => {
       if (isLast) showSummary();
@@ -786,11 +900,13 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
       <div class="panel">
         <h1>You reached the ${layer.name}</h1>
         <p>${layer.blurb}</p>
-        <div class="gain">${total.toLocaleString()} m</div>
+        <div class="gain" id="summaryGain">0 m</div>
         <div class="summary-list">${rows}</div>
         <div class="share-box" id="shareBox">Brandillion ${dateLabel}\n${layer.name} · ${total.toLocaleString()} m\n${shareGrid()}</div>
         <button id="copyBtn">Copy result</button>
       </div>`;
+
+    animateNumber(document.getElementById('summaryGain'), 0, total, 1200, ' m');
 
     document.getElementById('copyBtn').addEventListener('click', async () => {
       try{
