@@ -8,248 +8,233 @@
   @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
   :root{
-    --bg:#eef2f6;
-    --surface:#ffffff;
-    --surface-2:#f6f8fa;
-    --text:#1c2430;
-    --text-muted:#5b6577;
+    --surface: rgba(10,16,30,.82);
+    --surface-2: rgba(255,255,255,.06);
+    --text:#eef2f7;
+    --text-muted:#9aa7bd;
     --accent:#ff8a3d;
-    --accent-ink:#7a3c0c;
-    --border:#d8dee6;
-    --good:#2a8f5c;
-    --bad:#c4473f;
-    --shadow: 0 1px 2px rgba(20,30,50,.06), 0 8px 24px rgba(20,30,50,.06);
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#0b1220;
-      --surface:#141d2e;
-      --surface-2:#101828;
-      --text:#e7ecf3;
-      --text-muted:#94a1b5;
-      --accent:#ff9a52;
-      --accent-ink:#2a1708;
-      --border:#253349;
-      --good:#4cc885;
-      --bad:#ff7a70;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
-    }
-  }
-  :root[data-theme="dark"]{
-    --bg:#0b1220;
-    --surface:#141d2e;
-    --surface-2:#101828;
-    --text:#e7ecf3;
-    --text-muted:#94a1b5;
-    --accent:#ff9a52;
-    --accent-ink:#2a1708;
-    --border:#253349;
+    --accent-ink:#3a1c05;
+    --border: rgba(255,255,255,.12);
     --good:#4cc885;
+    --good-bg: rgba(76,200,133,.16);
     --bad:#ff7a70;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    --bad-bg: rgba(255,122,112,.16);
+    --shadow: 0 8px 32px rgba(0,0,0,.45);
   }
 
   *{box-sizing:border-box;}
-  body{
+  html,body{
     margin:0;
-    background:var(--bg);
+    min-height:100vh;
+    background:#04030a;
     color:var(--text);
     font-family:'Work Sans', system-ui, sans-serif;
-    min-height:100vh;
-  }
-  .wrap{
-    max-width:1040px;
-    margin:0 auto;
-    padding:28px 20px 64px;
-    display:flex;
-    flex-direction:column;
-    gap:24px;
-  }
-  header{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:10px;
-  }
-  .logo{
-    font-family:'Unbounded', sans-serif;
-    font-weight:800;
-    font-size:28px;
-    letter-spacing:-0.01em;
-  }
-  .logo span{ color:var(--accent); }
-  .tagline{
-    font-size:13px;
-    color:var(--text-muted);
-    font-weight:500;
-  }
-  .date-chip{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--text-muted);
-    border:1px solid var(--border);
-    border-radius:999px;
-    padding:5px 12px;
-    background:var(--surface);
+    overflow-x:hidden;
   }
 
-  .layout{
-    display:grid;
-    grid-template-columns:150px 1fr;
-    gap:22px;
-    align-items:start;
-  }
-  @media (max-width:720px){
-    .layout{ grid-template-columns:1fr; }
-    .tower-wrap{ order:-1; }
-  }
-
-  /* --- altitude tower: deliberately fixed-palette, depicts real sky bands in both themes --- */
-  .tower-wrap{
-    position:sticky;
-    top:20px;
-    background:#070b14;
-    border-radius:18px;
-    padding:14px 10px;
-    box-shadow:var(--shadow);
-    border:1px solid rgba(255,255,255,.06);
-  }
-  .tower{
-    position:relative;
-    height:460px;
-    border-radius:12px;
-    overflow:hidden;
+  /* ---------- full-page sky: deliberate single visual world ---------- */
+  .sky{
+    position:fixed;
+    inset:0;
+    z-index:0;
     background:linear-gradient(
       to top,
-      #cfe8ff 0%, #9fd0f5 7%,
-      #6fb3e8 24%,
-      #3f6fc9 48%,
-      #27347f 72%,
-      #120a2e 92%,
+      #cfe8ff 0%, #a7d4f2 2%,
+      #6fb3e8 5%,
+      #3f6fc9 8.5%,
+      #27347f 60%,
+      #130b30 85%,
       #04030a 100%
     );
   }
-  .tower .stars{
-    position:absolute; inset:0 0 55% 0;
+  .sky .stars{
+    position:absolute; inset:0 0 40% 0;
     background-image:
-      radial-gradient(1px 1px at 20% 10%, #fff, transparent),
-      radial-gradient(1px 1px at 60% 20%, #fff, transparent),
-      radial-gradient(1.5px 1.5px at 80% 8%, #fff, transparent),
-      radial-gradient(1px 1px at 40% 30%, #fff, transparent),
-      radial-gradient(1px 1px at 10% 35%, #fff, transparent),
-      radial-gradient(1.5px 1.5px at 90% 40%, #fff, transparent);
-    opacity:.8;
-  }
-  .band{
-    position:absolute; left:0; right:0;
-    display:flex; align-items:center; justify-content:flex-end;
-    padding-right:8px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:9px;
-    letter-spacing:.04em;
-    color:rgba(255,255,255,.55);
-    text-transform:uppercase;
-    border-top:1px dashed rgba(255,255,255,.14);
+      radial-gradient(1px 1px at 12% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 28% 15%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 45% 6%, #fff, transparent),
+      radial-gradient(1px 1px at 62% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 78% 10%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 85% 32%, #fff, transparent);
+    opacity:.85;
   }
   .marker{
     position:absolute;
     left:50%;
+    bottom:0%;
     transform:translate(-50%, 50%);
-    width:22px; height:22px;
-    transition:bottom 700ms cubic-bezier(.2,.8,.2,1);
-    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+    width:30px; height:30px;
+    transition:bottom 1100ms cubic-bezier(.2,.8,.2,1);
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));
   }
-  .tower-label{
-    text-align:center;
-    color:#dfe7f5;
-    font-family:'Unbounded', sans-serif;
-    font-size:11px;
-    font-weight:700;
-    margin-top:10px;
-    letter-spacing:.02em;
-  }
-  .tower-sub{
-    text-align:center;
-    color:#8b97b3;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    margin-top:3px;
-  }
-
-  .score-row{
+  .layer-ladder{
+    position:fixed;
+    right:16px;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:2;
     display:flex;
-    gap:14px;
-    flex-wrap:wrap;
-  }
-  .score-tile{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:12px 16px;
-    box-shadow:var(--shadow);
-    flex:1;
-    min-width:140px;
-  }
-  .score-tile .k{
-    font-size:11px;
-    color:var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    font-weight:600;
-  }
-  .score-tile .v{
-    font-family:'IBM Plex Mono', monospace;
-    font-variant-numeric:tabular-nums;
-    font-size:22px;
-    font-weight:600;
-    margin-top:2px;
-  }
-
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:14px;
-  }
-  @media (max-width:640px){ .grid{ grid-template-columns:1fr; } }
-
-  .card{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:16px;
-    box-shadow:var(--shadow);
-    display:flex;
-    flex-direction:column;
+    flex-direction:column-reverse;
     gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
   }
-  .card-head{
+  .layer-ladder .rung{
+    color:rgba(238,242,247,.35);
+    text-align:right;
+    transition:color 300ms;
+  }
+  .layer-ladder .rung.active{
+    color:#fff;
+    font-weight:600;
+  }
+  @media (max-width:640px){ .layer-ladder{ display:none; } }
+
+  /* ---------- HUD ---------- */
+  .hud{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:3;
     display:flex;
     align-items:center;
-    gap:10px;
+    justify-content:space-between;
+    padding:16px 20px;
+    gap:12px;
+    flex-wrap:wrap;
   }
-  .icon{
-    width:36px; height:36px;
+  .logo{
+    font-family:'Unbounded', sans-serif;
+    font-weight:800;
+    font-size:20px;
+    letter-spacing:-0.01em;
+  }
+  .logo span{ color:var(--accent); }
+  .hud-stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .pill{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:6px 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    backdrop-filter:blur(8px);
+    display:flex;
+    gap:6px;
+    align-items:baseline;
+  }
+  .pill b{ font-weight:600; }
+  .pill .k{ color:var(--text-muted); text-transform:uppercase; font-size:9px; letter-spacing:.05em; }
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:90px 20px 40px;
+  }
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(14px);
+    padding:32px;
+    max-width:440px;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:16px;
+  }
+  .panel h1{
+    font-family:'Unbounded', sans-serif;
+    font-size:26px;
+    margin:0;
+    line-height:1.25;
+    text-wrap:balance;
+  }
+  .panel p{
+    color:var(--text-muted);
+    font-size:14px;
+    margin:0;
+    line-height:1.5;
+  }
+  button{
+    font-family:'Unbounded', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    border:none;
     border-radius:10px;
+    padding:12px 22px;
+    cursor:pointer;
+    background:var(--accent);
+    color:var(--accent-ink);
+  }
+  button:disabled{ opacity:.4; cursor:default; }
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text);
+  }
+
+  .icon-big{
+    width:76px; height:76px;
+    border-radius:18px;
     background:var(--surface-2);
     border:1px solid var(--border);
     display:flex; align-items:center; justify-content:center;
-    flex-shrink:0;
   }
-  .icon svg{ width:20px; height:20px; stroke:var(--text); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-  .cat-name{
-    font-family:'Unbounded', sans-serif;
-    font-weight:700;
-    font-size:15px;
+  .icon-big svg{ width:40px; height:40px; stroke:var(--text); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  .countdown-ring{
+    position:relative;
+    width:64px; height:64px;
   }
-  .cat-sub{
+  .countdown-ring svg{ transform:rotate(-90deg); width:64px; height:64px; }
+  .countdown-ring circle{
+    fill:none;
+    stroke-width:5;
+  }
+  .countdown-ring .track{ stroke:var(--surface-2); }
+  .countdown-ring .fill{
+    stroke:var(--accent);
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear;
+  }
+  .countdown-ring .num{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:18px;
+  }
+  .countdown-ring.urgent .fill{ stroke:var(--bad); }
+  .countdown-ring.urgent .num{ color:var(--bad); }
+
+  .cat-tag{
+    font-family:'IBM Plex Mono', monospace;
     font-size:11px;
     color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:.06em;
   }
 
   .input-row{
     display:flex;
     gap:8px;
+    width:100%;
   }
   input[type=text]{
     flex:1;
@@ -257,79 +242,72 @@
     background:var(--surface-2);
     color:var(--text);
     border-radius:9px;
-    padding:9px 11px;
+    padding:11px 13px;
     font-size:14px;
     font-family:inherit;
   }
-  input[type=text]:focus{
-    outline:2px solid var(--accent);
-    outline-offset:1px;
-  }
-  button{
-    font-family:'Unbounded', sans-serif;
-    font-weight:600;
-    font-size:12px;
-    border:none;
-    border-radius:9px;
-    padding:0 16px;
-    cursor:pointer;
-    background:var(--accent);
-    color:var(--accent-ink);
-  }
-  button:disabled{ opacity:.45; cursor:default; }
-  button.ghost{
-    background:transparent;
-    border:1px solid var(--border);
-    color:var(--text);
-  }
+  input[type=text]:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  input[type=text]::placeholder{ color:var(--text-muted); }
 
-  .result{
-    border-radius:9px;
-    padding:9px 11px;
-    font-size:12.5px;
+  .result-badge{
+    border-radius:12px;
+    padding:14px 16px;
+    width:100%;
     display:flex;
     flex-direction:column;
-    gap:3px;
+    gap:6px;
   }
-  .result.valid{ background:color-mix(in srgb, var(--good) 14%, var(--surface)); }
-  .result.invalid{ background:color-mix(in srgb, var(--bad) 14%, var(--surface)); }
-  .result .line1{
-    display:flex;
-    justify-content:space-between;
+  .result-badge.valid{ background:var(--good-bg); border:1px solid rgba(76,200,133,.3); }
+  .result-badge.invalid{ background:var(--bad-bg); border:1px solid rgba(255,122,112,.3); }
+  .result-badge .headline{
+    font-family:'Unbounded', sans-serif;
+    font-weight:700;
+    font-size:15px;
+  }
+  .result-badge .meta{ font-size:12.5px; color:var(--text-muted); }
+  .gain{
     font-family:'IBM Plex Mono', monospace;
+    font-size:28px;
     font-weight:600;
+    font-variant-numeric:tabular-nums;
   }
-  .result .reason{ color:var(--text-muted); }
-  .pending{
-    font-size:12px;
-    color:var(--text-muted);
-    font-style:italic;
-  }
+  .gain.zero{ color:var(--text-muted); font-size:20px; }
 
   .banner{
     background:var(--surface-2);
     border:1px dashed var(--border);
     border-radius:10px;
     padding:10px 14px;
-    font-size:12.5px;
+    font-size:12px;
+    color:var(--text-muted);
+    max-width:440px;
+  }
+
+  .round-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
     color:var(--text-muted);
   }
 
-  .summary{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:20px;
-    box-shadow:var(--shadow);
+  /* ---------- summary ---------- */
+  .summary-list{
+    width:100%;
     display:flex;
     flex-direction:column;
-    gap:12px;
+    gap:6px;
+    text-align:left;
   }
-  .summary h2{
-    font-family:'Unbounded', sans-serif;
-    font-size:18px;
-    margin:0;
+  .summary-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:12.5px;
+    padding:7px 10px;
+    background:var(--surface-2);
+    border-radius:8px;
   }
+  .summary-row .cat{ color:var(--text-muted); }
+  .summary-row .val{ font-family:'IBM Plex Mono', monospace; font-variant-numeric:tabular-nums; }
   .share-box{
     font-family:'IBM Plex Mono', monospace;
     font-size:13px;
@@ -339,66 +317,32 @@
     border-radius:10px;
     padding:12px;
     line-height:1.5;
+    width:100%;
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <div class="logo">brand<span>illion</span></div>
-      <div class="tagline">name a brand. climb the sky.</div>
-    </div>
-    <div class="date-chip" id="dateChip"></div>
-  </header>
 
-  <div id="offlineBanner" class="banner" hidden>
-    Live AI judging isn't wired up in this local build (that needs a backend call to an LLM), so guesses are being checked against a small built-in brand list instead. See the README for how to connect a real judge.
-  </div>
+<div class="sky" id="sky">
+  <div class="stars"></div>
+  <svg class="marker" id="marker" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="#ff8a3d" stroke="#3a1c05" stroke-width="1"/>
+    <circle cx="12" cy="12" r="4" fill="#3a1c05"/>
+  </svg>
+</div>
 
-  <div class="score-row">
-    <div class="score-tile">
-      <div class="k">Altitude score</div>
-      <div class="v" id="scoreVal">0 / 120</div>
-    </div>
-    <div class="score-tile">
-      <div class="k">Current layer</div>
-      <div class="v" id="layerVal">Troposphere</div>
-    </div>
-    <div class="score-tile">
-      <div class="k">Answered</div>
-      <div class="v" id="answeredVal">0 / 8</div>
-    </div>
-  </div>
+<div class="layer-ladder" id="layerLadder"></div>
 
-  <div class="layout">
-    <div class="tower-wrap">
-      <div class="tower" id="tower">
-        <div class="stars"></div>
-        <div id="bandLabels"></div>
-        <svg class="marker" id="marker" viewBox="0 0 24 24" style="bottom:0%">
-          <circle cx="12" cy="12" r="10" fill="#ff8a3d" stroke="#7a3c0c" stroke-width="1"/>
-          <circle cx="12" cy="12" r="4" fill="#7a3c0c"/>
-        </svg>
-      </div>
-      <div class="tower-label" id="towerLayerLabel">Troposphere</div>
-      <div class="tower-sub" id="towerScoreLabel">0 pts</div>
-    </div>
-
-    <div>
-      <div class="grid" id="cardGrid"></div>
-
-      <div class="summary" id="summary" hidden>
-        <h2 id="summaryTitle"></h2>
-        <div id="summaryBody"></div>
-        <div class="share-box" id="shareBox"></div>
-        <div style="display:flex; gap:8px;">
-          <button id="copyBtn">Copy result</button>
-        </div>
-      </div>
-    </div>
+<div class="hud">
+  <div class="logo">brand<span>illion</span></div>
+  <div class="hud-stats">
+    <div class="pill"><span class="k">Altitude</span><b id="hudAltitude">0 m</b></div>
+    <div class="pill"><span class="k">Layer</span><b id="hudLayer">Ground</b></div>
+    <div class="pill"><span class="k">Round</span><b id="hudRound">0 / 8</b></div>
   </div>
 </div>
+
+<div class="stage" id="stage"></div>
 
 <script>
 (function(){
@@ -479,66 +423,94 @@
     return a;
   }
 
-  const todaysCategories = seededShuffle(POOL).slice(0, 8);
+  const todaysCategories = seededShuffle(POOL).slice(0, 8).map(cat => ({
+    ...cat,
+    maxHeight: Math.round((70000 + rand() * 40000) / 1000) * 1000
+  }));
 
-  document.getElementById('dateChip').textContent =
-    new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
-
-  // ---------- layers ----------
+  // ---------- real atmospheric layers (approximate boundaries, in meters) ----------
   const LAYERS = [
-    { name:"Troposphere", min:0,  max:23  },
-    { name:"Stratosphere", min:24, max:47  },
-    { name:"Mesosphere",   min:48, max:71  },
-    { name:"Thermosphere", min:72, max:95  },
-    { name:"Exosphere",    min:96, max:120 }
+    { name:"Troposphere",  max:12000,   blurb:"Where weather happens." },
+    { name:"Stratosphere", max:50000,   blurb:"Thin, cold, and calm — the ozone layer lives here." },
+    { name:"Mesosphere",   max:85000,   blurb:"Meteors burn up on the way in." },
+    { name:"Thermosphere", max:600000,  blurb:"The ISS orbits inside this layer." },
+    { name:"Exosphere",    max:Infinity,blurb:"The edge of space, fading into the solar wind." }
   ];
-  const MAX_SCORE = 120;
-  const PER_Q_MAX = 15;
+  const DISPLAY_MAX = 1000000; // meters mapped to 100% of the sky, for the marker
 
-  function layerFor(score){
-    for (const l of LAYERS){ if (score <= l.max) return l; }
+  function layerFor(meters){
+    for (const l of LAYERS){ if (meters <= l.max) return l; }
     return LAYERS[LAYERS.length - 1];
   }
+  function layerIndexFor(meters){
+    for (let i=0;i<LAYERS.length;i++){ if (meters <= LAYERS[i].max) return i; }
+    return LAYERS.length - 1;
+  }
 
-  // band labels on tower (reverse order, bottom = troposphere)
-  const bandLabelsEl = document.getElementById('bandLabels');
-  const bandCount = LAYERS.length;
-  LAYERS.slice().reverse().forEach((l, i) => {
-    const div = document.createElement('div');
-    div.className = 'band';
-    div.style.height = (100 / bandCount) + '%';
-    div.style.top = (i * 100 / bandCount) + '%';
-    div.textContent = l.name;
-    bandLabelsEl.appendChild(div);
+  // layer ladder (side legend)
+  const ladderEl = document.getElementById('layerLadder');
+  LAYERS.forEach((l, i) => {
+    const d = document.createElement('div');
+    d.className = 'rung';
+    d.dataset.idx = i;
+    d.textContent = l.name;
+    ladderEl.appendChild(d);
   });
 
   // ---------- state ----------
   const STORAGE_KEY = 'brandillion_' + todayStr;
   let state = loadState();
+  let timers = { reveal:null, tick:null };
 
   function loadState(){
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw){
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.answers) && parsed.answers.length === 8) return parsed;
+      }
     }catch(e){}
-    return { answers: todaysCategories.map(() => null) };
+    return { answers: new Array(8).fill(null) };
   }
   function saveState(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
   }
 
+  function currentTotal(){
+    return state.answers.reduce((sum,a) => sum + (a && a.done ? a.heightGained : 0), 0);
+  }
+  function answeredCount(){
+    return state.answers.filter(a => a && a.done).length;
+  }
+  function firstUnanswered(){
+    const i = state.answers.findIndex(a => !a || !a.done);
+    return i === -1 ? 8 : i;
+  }
+
+  function updateHud(){
+    const total = currentTotal();
+    const layer = layerFor(total);
+    document.getElementById('hudAltitude').textContent = total.toLocaleString() + ' m';
+    document.getElementById('hudLayer').textContent = layer.name;
+    document.getElementById('hudRound').textContent = Math.min(answeredCount()+ (firstUnanswered()<8?0:0), 8) + ' / 8';
+    document.getElementById('hudRound').textContent = answeredCount() + ' / 8';
+
+    const pct = Math.min(100, (total / DISPLAY_MAX) * 100);
+    document.getElementById('marker').style.bottom = pct + '%';
+
+    const activeIdx = layerIndexFor(total);
+    ladderEl.querySelectorAll('.rung').forEach(r => {
+      r.classList.toggle('active', Number(r.dataset.idx) === activeIdx);
+    });
+  }
+
   // ---------- judging ----------
-  // On claude.ai Artifacts, `sample` below resolves to the live "ask Claude" capability.
-  // In a plain browser (like this local build), window.claude doesn't exist, so this
-  // always falls through to the small built-in brand list in FALLBACK_COMMON instead.
+  // On claude.ai Artifacts, `sample` resolves to the live "ask Claude" capability.
+  // In a plain browser (like a local static server), window.claude doesn't exist,
+  // so this always falls through to the small built-in brand list below.
   let sample = null;
   (async () => {
-    try{
-      sample = await window.claude.use("sample");
-    }catch(e){ sample = null; }
-    if (!sample){
-      document.getElementById('offlineBanner').hidden = false;
-    }
+    try{ sample = await window.claude.use("sample"); }catch(e){ sample = null; }
   })();
 
   const FALLBACK_COMMON = {
@@ -596,141 +568,243 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
     }
   }
 
-  // ---------- render ----------
-  const grid = document.getElementById('cardGrid');
-
-  function render(){
-    grid.innerHTML = '';
-    todaysCategories.forEach((cat, idx) => {
-      const ans = state.answers[idx];
-      const card = document.createElement('div');
-      card.className = 'card';
-
-      const head = document.createElement('div');
-      head.className = 'card-head';
-      head.innerHTML = `
-        <div class="icon"><svg viewBox="0 0 24 24">${cat.icon}</svg></div>
-        <div>
-          <div class="cat-name">${cat.name}</div>
-          <div class="cat-sub">name a brand that makes this</div>
-        </div>`;
-      card.appendChild(head);
-
-      if (ans && ans.done){
-        const r = document.createElement('div');
-        r.className = 'result ' + (ans.valid ? 'valid' : 'invalid');
-        r.innerHTML = `
-          <div class="line1"><span>${escapeHtml(ans.normalized)}</span><span>${ans.valid ? '+' + ans.points + ' pts' : '0 pts'}</span></div>
-          <div class="reason">${escapeHtml(ans.reason)}${ans.valid ? ' · rarity ' + ans.rarity : ''}</div>`;
-        card.appendChild(r);
-      } else {
-        const row = document.createElement('div');
-        row.className = 'input-row';
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.placeholder = 'e.g. a brand name...';
-        input.autocomplete = 'off';
-        const btn = document.createElement('button');
-        btn.textContent = 'Guess';
-
-        const submit = async () => {
-          const val = input.value.trim();
-          if (!val) return;
-          input.disabled = true;
-          btn.disabled = true;
-          btn.textContent = '...';
-          const judged = await judge(cat.name, val);
-          const points = judged.valid ? Math.max(1, Math.round(judged.rarity / 100 * PER_Q_MAX)) : 0;
-          state.answers[idx] = {
-            done:true,
-            brand: val,
-            normalized: judged.normalized,
-            valid: judged.valid,
-            rarity: judged.rarity,
-            reason: judged.reason,
-            points
-          };
-          saveState();
-          render();
-          updateScore();
-        };
-
-        btn.addEventListener('click', submit);
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
-
-        row.appendChild(input);
-        row.appendChild(btn);
-        card.appendChild(row);
-      }
-
-      grid.appendChild(card);
-    });
-
-    maybeShowSummary();
-  }
-
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
-
-  function currentTotal(){
-    return state.answers.reduce((sum, a) => sum + (a && a.done ? a.points : 0), 0);
-  }
-  function answeredCount(){
-    return state.answers.filter(a => a && a.done).length;
+  function clearTimers(){
+    if (timers.reveal){ clearTimeout(timers.reveal); timers.reveal=null; }
+    if (timers.tick){ clearInterval(timers.tick); timers.tick=null; }
   }
 
-  function updateScore(){
+  const stage = document.getElementById('stage');
+  const REVEAL_MS = 5000;
+  const ANSWER_S = 25;
+
+  // ---------- phases ----------
+  function showLanding(){
+    clearTimers();
+    const startIdx = firstUnanswered();
+    const inProgress = startIdx > 0 && startIdx < 8;
+    const allDone = startIdx === 8;
+
+    if (allDone){ showSummary(); return; }
+
+    stage.innerHTML = `
+      <div class="panel">
+        <h1>name a brand.<br>climb the sky.</h1>
+        <p>8 categories today. Name a real brand for each — the rarer your answer, the higher you launch. Every category has its own altitude ceiling, revealed just before you answer.</p>
+        ${inProgress ? `<p class="round-count">You're on round ${startIdx+1} of 8 today.</p>` : ''}
+        <div id="offlineNote"></div>
+        <button id="startBtn">${inProgress ? 'Continue' : 'Start'}</button>
+      </div>`;
+    document.getElementById('startBtn').addEventListener('click', () => beginRound(startIdx));
+
+    setTimeout(() => {
+      if (!sample){
+        const note = document.getElementById('offlineNote');
+        if (note) note.innerHTML = `<div class="banner">Live AI judging isn't available in this build, so guesses are checked against a small built-in brand list instead.</div>`;
+      }
+    }, 300);
+  }
+
+  function beginRound(idx){
+    clearTimers();
+    const cat = todaysCategories[idx];
+    let secondsLeft = 5;
+
+    function paint(){
+      stage.innerHTML = `
+        <div class="panel">
+          <div class="round-count">Round ${idx+1} of 8</div>
+          <div class="icon-big"><svg viewBox="0 0 24 24">${cat.icon}</svg></div>
+          <h1>${escapeHtml(cat.name)}</h1>
+          <p>Name a brand that makes this. Can carry you up to <b>${cat.maxHeight.toLocaleString()} m</b> if your answer is rare enough.</p>
+          <p class="cat-tag">starting in ${secondsLeft}…</p>
+        </div>`;
+    }
+    paint();
+    timers.tick = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0){
+        clearInterval(timers.tick); timers.tick = null;
+        showAnswerPhase(idx);
+      } else {
+        paint();
+      }
+    }, 1000);
+  }
+
+  function showAnswerPhase(idx){
+    clearTimers();
+    const cat = todaysCategories[idx];
+    let secondsLeft = ANSWER_S;
+    const circumference = 2 * Math.PI * 27;
+
+    function ringHtml(){
+      const frac = secondsLeft / ANSWER_S;
+      const offset = circumference * (1 - frac);
+      const urgent = secondsLeft <= 7;
+      return `
+        <div class="countdown-ring ${urgent ? 'urgent' : ''}">
+          <svg viewBox="0 0 64 64">
+            <circle class="track" cx="32" cy="32" r="27"/>
+            <circle class="fill" cx="32" cy="32" r="27" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+          </svg>
+          <div class="num">${secondsLeft}</div>
+        </div>`;
+    }
+
+    function paint(){
+      stage.innerHTML = `
+        <div class="panel">
+          <div class="round-count">Round ${idx+1} of 8</div>
+          ${ringHtml()}
+          <div class="icon-big"><svg viewBox="0 0 24 24">${cat.icon}</svg></div>
+          <h1>${escapeHtml(cat.name)}</h1>
+          <div class="input-row">
+            <input type="text" id="guessInput" placeholder="e.g. a brand name..." autocomplete="off" autofocus>
+            <button id="guessBtn">Guess</button>
+          </div>
+        </div>`;
+      const input = document.getElementById('guessInput');
+      const btn = document.getElementById('guessBtn');
+      input.focus();
+      const submit = () => finalizeAnswer(idx, input.value.trim());
+      btn.addEventListener('click', submit);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    }
+
+    paint();
+    timers.tick = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0){
+        clearInterval(timers.tick); timers.tick = null;
+        const val = (document.getElementById('guessInput') || {}).value || '';
+        finalizeAnswer(idx, val.trim(), true);
+      } else {
+        const input = document.getElementById('guessInput');
+        const preserved = input ? input.value : '';
+        paint();
+        const newInput = document.getElementById('guessInput');
+        if (newInput) newInput.value = preserved;
+      }
+    }, 1000);
+  }
+
+  async function finalizeAnswer(idx, value, timedOut){
+    clearTimers();
+    const cat = todaysCategories[idx];
+
+    if (!value){
+      state.answers[idx] = {
+        done:true, brand:'', normalized:'', valid:false,
+        rarity:0, reason: timedOut ? "Time ran out." : "No answer given.",
+        heightGained:0
+      };
+      saveState();
+      updateHud();
+      showResult(idx);
+      return;
+    }
+
+    stage.innerHTML = `
+      <div class="panel">
+        <div class="round-count">Round ${idx+1} of 8</div>
+        <div class="icon-big"><svg viewBox="0 0 24 24">${cat.icon}</svg></div>
+        <h1>${escapeHtml(cat.name)}</h1>
+        <p class="cat-tag">judging "${escapeHtml(value)}"…</p>
+      </div>`;
+
+    const judged = await judge(cat.name, value);
+    const heightGained = judged.valid ? Math.max(1000, Math.round(judged.rarity / 100 * cat.maxHeight)) : 0;
+
+    state.answers[idx] = {
+      done:true,
+      brand:value,
+      normalized: judged.normalized,
+      valid: judged.valid,
+      rarity: judged.rarity,
+      reason: judged.reason,
+      heightGained
+    };
+    saveState();
+    updateHud();
+    showResult(idx);
+  }
+
+  function showResult(idx){
+    const cat = todaysCategories[idx];
+    const ans = state.answers[idx];
+    const isLast = idx === 7;
     const total = currentTotal();
     const layer = layerFor(total);
-    document.getElementById('scoreVal').textContent = total + ' / ' + MAX_SCORE;
-    document.getElementById('layerVal').textContent = layer.name;
-    document.getElementById('answeredVal').textContent = answeredCount() + ' / 8';
-    document.getElementById('towerLayerLabel').textContent = layer.name;
-    document.getElementById('towerScoreLabel').textContent = total + ' pts';
 
-    const pct = Math.min(100, (total / MAX_SCORE) * 100);
-    document.getElementById('marker').style.bottom = pct + '%';
+    stage.innerHTML = `
+      <div class="panel">
+        <div class="round-count">Round ${idx+1} of 8</div>
+        <div class="icon-big"><svg viewBox="0 0 24 24">${cat.icon}</svg></div>
+        <h1>${escapeHtml(cat.name)}</h1>
+        <div class="result-badge ${ans.valid ? 'valid' : 'invalid'}">
+          <div class="headline">${ans.brand ? escapeHtml(ans.normalized || ans.brand) : 'No answer'}</div>
+          <div class="meta">${escapeHtml(ans.reason)}${ans.valid ? ' · rarity ' + ans.rarity + '/100' : ''}</div>
+        </div>
+        <div class="gain ${ans.heightGained ? '' : 'zero'}">${ans.heightGained ? '+' + ans.heightGained.toLocaleString() + ' m' : '+0 m'}</div>
+        <p>Total altitude: <b>${total.toLocaleString()} m</b> — currently in the <b>${layer.name}</b>.</p>
+        <button id="nextBtn">${isLast ? 'See final results' : 'Next category'}</button>
+      </div>`;
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (isLast) showSummary();
+      else beginRound(idx+1);
+    });
   }
 
   function shareGrid(){
     const chars = ['░','▒','▓','█'];
-    const blocks = state.answers.map(a => {
+    return state.answers.map((a, i) => {
       if (!a || !a.done || !a.valid) return '·';
-      const frac = a.points / PER_Q_MAX;
+      const frac = a.heightGained / todaysCategories[i].maxHeight;
       const idx = Math.min(3, Math.floor(frac * 4));
       return chars[idx];
-    });
-    return blocks.join(' ');
+    }).join(' ');
   }
 
-  function maybeShowSummary(){
-    const summary = document.getElementById('summary');
-    if (answeredCount() < 8){ summary.hidden = true; return; }
+  function showSummary(){
+    clearTimers();
     const total = currentTotal();
     const layer = layerFor(total);
-    summary.hidden = false;
-    document.getElementById('summaryTitle').textContent = 'You reached the ' + layer.name;
-    document.getElementById('summaryBody').textContent =
-      'Final score: ' + total + ' / ' + MAX_SCORE + ' across 8 categories.';
     const dateLabel = new Date().toLocaleDateString(undefined, { month:'short', day:'numeric' });
-    document.getElementById('shareBox').textContent =
-      'Brandillion ' + dateLabel + '\n' + layer.name + ' · ' + total + '/' + MAX_SCORE + '\n' + shareGrid();
+
+    const rows = todaysCategories.map((cat, i) => {
+      const a = state.answers[i];
+      const val = a && a.done && a.valid ? '+' + a.heightGained.toLocaleString() + ' m' : '+0 m';
+      const brand = a && a.brand ? escapeHtml(a.normalized || a.brand) : '—';
+      return `<div class="summary-row"><span class="cat">${escapeHtml(cat.name)} · ${brand}</span><span class="val">${val}</span></div>`;
+    }).join('');
+
+    stage.innerHTML = `
+      <div class="panel">
+        <h1>You reached the ${layer.name}</h1>
+        <p>${layer.blurb}</p>
+        <div class="gain">${total.toLocaleString()} m</div>
+        <div class="summary-list">${rows}</div>
+        <div class="share-box" id="shareBox">Brandillion ${dateLabel}\n${layer.name} · ${total.toLocaleString()} m\n${shareGrid()}</div>
+        <button id="copyBtn">Copy result</button>
+      </div>`;
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(document.getElementById('shareBox').textContent);
+        const btn = document.getElementById('copyBtn');
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }catch(e){}
+    });
   }
 
-  document.getElementById('copyBtn').addEventListener('click', async () => {
-    const text = document.getElementById('shareBox').textContent;
-    try{
-      await navigator.clipboard.writeText(text);
-      const btn = document.getElementById('copyBtn');
-      const old = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = old; }, 1400);
-    }catch(e){}
-  });
-
-  render();
-  updateScore();
+  updateHud();
+  showLanding();
 })();
 </script>
 </body>
