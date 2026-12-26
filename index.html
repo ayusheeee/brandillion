@@ -60,65 +60,6 @@
       radial-gradient(1px 1px at 85% 32%, #fff, transparent);
     opacity:.85;
   }
-  .marker{
-    position:absolute;
-    left:50%;
-    bottom:0%;
-    transform:translate(-50%, 50%);
-    width:30px; height:30px;
-    transition:bottom 1400ms cubic-bezier(.2,.8,.2,1), transform 300ms ease, filter 300ms ease;
-    filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));
-  }
-  .marker.climbing{
-    transform:translate(-50%, 50%) scale(1.2) rotate(-8deg);
-    filter:drop-shadow(0 0 12px rgba(255,138,61,.85)) drop-shadow(0 3px 6px rgba(0,0,0,.6));
-  }
-
-  /* ---------- ambient birds + planes ---------- */
-  .bird-wrap{
-    position:absolute;
-    left:0;
-    animation-name:flyBird;
-    animation-timing-function:linear;
-    animation-iteration-count:infinite;
-  }
-  .bird-wrap svg{
-    display:block;
-    width:26px; height:14px;
-    color:rgba(255,255,255,.7);
-    animation:flap .7s ease-in-out infinite;
-  }
-  @keyframes flyBird{
-    from{ transform:translateX(-10vw); }
-    to{ transform:translateX(110vw); }
-  }
-  @keyframes flap{
-    0%,100%{ transform:translateY(0); }
-    50%{ transform:translateY(-3px); }
-  }
-  .plane-wrap{
-    position:absolute;
-    left:0;
-    display:flex;
-    align-items:center;
-    animation-name:flyPlane;
-    animation-timing-function:linear;
-    animation-iteration-count:infinite;
-  }
-  .plane-wrap .trail{
-    width:90px; height:2px;
-    background:linear-gradient(to left, rgba(255,255,255,.4), transparent);
-  }
-  .plane-wrap svg{
-    width:20px; height:20px;
-    color:rgba(255,255,255,.85);
-    flex-shrink:0;
-  }
-  @keyframes flyPlane{
-    from{ transform:translateX(-15vw); }
-    to{ transform:translateX(115vw); }
-  }
-
   @keyframes panelIn{
     from{ opacity:0; transform:translateY(16px) scale(.98); }
     to{ opacity:1; transform:translateY(0) scale(1); }
@@ -128,7 +69,7 @@
     to{ opacity:1; transform:scale(1); }
   }
   @media (prefers-reduced-motion: reduce){
-    .bird-wrap, .plane-wrap, .bird-wrap svg, .panel, .gain, .marker{
+    .panel, .gain, .stage{
       animation:none !important;
       transition:none !important;
     }
@@ -197,15 +138,37 @@
   .pill b{ font-weight:600; }
   .pill .k{ color:var(--text-muted); text-transform:uppercase; font-size:9px; letter-spacing:.05em; }
 
-  /* ---------- stage ---------- */
-  .stage{
-    position:relative;
+  /* ---------- stage: the panel itself climbs through the sky ---------- */
+  .stage-anchor{
+    position:fixed;
+    inset:0;
     z-index:1;
-    min-height:100vh;
+    pointer-events:none;
+  }
+  .stage{
+    position:absolute;
+    left:50%;
+    bottom:10%;
+    transform:translateX(-50%) translateY(50%);
+    width:100%;
+    max-width:440px;
+    padding:0 20px;
+    pointer-events:auto;
+    transition:bottom 1300ms cubic-bezier(.2,.8,.2,1);
+  }
+  .stage.centered{
+    position:fixed;
+    inset:0;
+    left:0;
+    bottom:auto;
+    transform:none;
+    width:100%;
+    max-width:none;
+    padding:90px 20px 40px;
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:90px 20px 40px;
+    transition:none;
   }
   .panel{
     background:var(--surface);
@@ -222,6 +185,10 @@
     text-align:center;
     gap:16px;
     animation:panelIn 420ms cubic-bezier(.2,.8,.2,1);
+    transition:box-shadow 400ms ease;
+  }
+  .stage.climbing .panel{
+    box-shadow:0 0 0 1px rgba(255,138,61,.4), 0 0 55px rgba(255,138,61,.5), var(--shadow);
   }
   .panel h1{
     font-family:'Unbounded', sans-serif;
@@ -391,30 +358,6 @@
 
 <div class="sky" id="sky">
   <div class="stars"></div>
-
-  <div class="bird-wrap" style="top:74%; animation-duration:17s; animation-delay:0s;">
-    <svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-  </div>
-  <div class="bird-wrap" style="top:79%; animation-duration:22s; animation-delay:-7s;">
-    <svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-  </div>
-  <div class="bird-wrap" style="top:69%; animation-duration:14s; animation-delay:-3s;">
-    <svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-  </div>
-
-  <div class="plane-wrap" style="top:36%; animation-duration:28s; animation-delay:-5s;">
-    <div class="trail"></div>
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-  </div>
-  <div class="plane-wrap" style="top:50%; animation-duration:34s; animation-delay:-18s;">
-    <div class="trail"></div>
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-  </div>
-
-  <svg class="marker" id="marker" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="10" fill="#ff8a3d" stroke="#3a1c05" stroke-width="1"/>
-    <circle cx="12" cy="12" r="4" fill="#3a1c05"/>
-  </svg>
 </div>
 
 <div class="layer-ladder" id="layerLadder"></div>
@@ -428,7 +371,9 @@
   </div>
 </div>
 
-<div class="stage" id="stage"></div>
+<div class="stage-anchor">
+  <div class="stage centered" id="stage"></div>
+</div>
 
 <script>
 (function(){
@@ -522,7 +467,7 @@
     { name:"Thermosphere", max:600000,  blurb:"The ISS orbits inside this layer." },
     { name:"Exosphere",    max:Infinity,blurb:"The edge of space, fading into the solar wind." }
   ];
-  const DISPLAY_MAX = 1000000; // meters mapped to 100% of the sky, for the marker
+  const DISPLAY_MAX = 1000000; // meters mapped to 100% climb progress
 
   function layerFor(meters){
     for (const l of LAYERS){ if (meters <= l.max) return l; }
@@ -573,7 +518,19 @@
     return i === -1 ? 8 : i;
   }
 
-  let lastMarkerTotal = 0;
+  let lastClimbTotal = 0;
+  // the panel is kept within this band (as % from the bottom of the
+  // viewport) so it never flies off-screen behind the HUD or the floor.
+  const CLIMB_MIN = 10;
+  const CLIMB_MAX = 64;
+
+  function positionPctFor(total){
+    // sqrt scale spreads the climb across the whole sky instead of
+    // cramming troposphere/stratosphere/mesosphere into a sliver at
+    // the bottom (their real boundaries are tiny next to the exosphere).
+    const gamePct = Math.min(100, (Math.sqrt(total) / Math.sqrt(DISPLAY_MAX)) * 100);
+    return CLIMB_MIN + (gamePct / 100) * (CLIMB_MAX - CLIMB_MIN);
+  }
 
   function updateHud(){
     const total = currentTotal();
@@ -582,18 +539,13 @@
     document.getElementById('hudLayer').textContent = layer.name;
     document.getElementById('hudRound').textContent = answeredCount() + ' / 8';
 
-    // sqrt scale spreads the climb across the whole sky instead of
-    // cramming troposphere/stratosphere/mesosphere into a sliver at
-    // the bottom (their real boundaries are tiny next to the exosphere).
-    const pct = Math.min(100, (Math.sqrt(total) / Math.sqrt(DISPLAY_MAX)) * 100);
-    const marker = document.getElementById('marker');
-    marker.style.bottom = pct + '%';
+    stage.style.bottom = positionPctFor(total) + '%';
 
-    if (total > lastMarkerTotal){
-      marker.classList.add('climbing');
-      setTimeout(() => marker.classList.remove('climbing'), 1400);
+    if (total > lastClimbTotal){
+      stage.classList.add('climbing');
+      setTimeout(() => stage.classList.remove('climbing'), 1400);
     }
-    lastMarkerTotal = total;
+    lastClimbTotal = total;
 
     const activeIdx = layerIndexFor(total);
     ladderEl.querySelectorAll('.rung').forEach(r => {
@@ -699,6 +651,8 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
 
     if (allDone){ showSummary(); return; }
 
+    stage.classList.add('centered');
+    stage.style.bottom = ''; // inline bottom from updateHud() would otherwise override .centered
     stage.innerHTML = `
       <div class="panel">
         <h1>name a brand.<br>climb the sky.</h1>
@@ -719,6 +673,8 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
 
   function beginRound(idx){
     clearTimers();
+    stage.classList.remove('centered');
+    stage.style.bottom = positionPctFor(currentTotal()) + '%';
     const cat = todaysCategories[idx];
     let secondsLeft = 5;
 
@@ -885,6 +841,8 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
 
   function showSummary(){
     clearTimers();
+    stage.classList.add('centered');
+    stage.style.bottom = '';
     const total = currentTotal();
     const layer = layerFor(total);
     const dateLabel = new Date().toLocaleDateString(undefined, { month:'short', day:'numeric' });
