@@ -81,17 +81,18 @@
 .stat-pill b{ font-weight:700; color:var(--ink); }
 .stat-pill .k{ color:var(--ink-soft); text-transform:uppercase; font-size:9px; letter-spacing:.06em; font-family:var(--font-body); font-weight:700; }
 
-/* ---------- gameplay area: always bounded between HUD and the floor —
-   the card never moves with score; only the town behind it reacts. ---------- */
+/* ---------- gameplay area: always bounded between HUD and the floor.
+   Docked toward the bottom (not centred) so the storefront above has
+   its own clear space instead of the card sitting on top of it. ---------- */
 .gameplay-area{
   position:fixed;
   top:var(--hud-height);
   left:0; right:0;
   bottom:var(--safe-bottom);
   display:flex;
-  align-items:center;
+  align-items:flex-end;
   justify-content:center;
-  padding:10px 20px;
+  padding:10px 20px clamp(16px, 4vh, 40px);
   z-index:2;
 }
 

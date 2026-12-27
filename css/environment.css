@@ -1,129 +1,147 @@
-/* ---------- Brandillion's town: a fully native SVG/CSS illustration.
-   No raster assets. Built once (js/town/scene.js + storefront.js via
-   environment.js) and never recreated -- only visibility, colour and
-   position are mutated per round. ---------- */
+/* ---------- Brandillion's street: built from the real illustrated
+   assets in assets/ (js/assets.js). No CSS/SVG shapes stand in for
+   buildings or characters. ---------- */
 
 .town{
   position:fixed; inset:0; z-index:0; overflow:hidden;
-  background:#8fc3d8;
+  background:var(--cream); /* shows through until backdrop-sky.jpg exists */
 }
 
-.sky{
-  position:absolute; inset:0;
-  background:linear-gradient(to bottom, #8fc3d8 0%, #9ccfe0 42%, #f4e9d6 78%, #f3e5cc 100%);
+.asset-img{ width:100%; height:100%; object-fit:cover; display:block; object-position:center; }
+
+/* shown only if a file genuinely fails to load */
+.asset-missing{
+  width:100%; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  background:repeating-linear-gradient(135deg, var(--cream-deep) 0 10px, var(--card-bg) 10px 20px);
+  border:2px dashed var(--card-border);
+  border-radius:10px;
+  color:var(--ink-soft);
+  font-family:var(--font-mono);
+  text-align:center;
+  padding:6px;
+  box-sizing:border-box;
 }
-.grain-overlay{ position:absolute; inset:0; mix-blend-mode:multiply; opacity:.05; pointer-events:none; }
-.distant-village{ position:absolute; left:0; right:0; bottom:40%; height:14%; opacity:.5; filter:blur(.4px); pointer-events:none; }
+.asset-missing span{ font-size:11px; font-weight:700; word-break:break-all; }
+.asset-missing small{ font-size:9px; opacity:.8; }
 
-/* ---------- clouds + birds ---------- */
-.cloud{ position:absolute; filter:url(#wobble); width:220px; pointer-events:none; }
-.cloud svg{ width:100%; display:block; }
-.cloud.c1{ animation:driftA 46s ease-in-out infinite; }
-.cloud.c2{ width:170px; animation:driftB 58s ease-in-out infinite; }
-.cloud.c3{ width:150px; animation:driftA 64s ease-in-out infinite; }
-@keyframes driftA{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(3.2vw); } }
-@keyframes driftB{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(-3.6vw); } }
+/* full-bleed watercolour vista. Default (centered) object-position is
+   deliberate: the source image is a tall portrait composition (tree
+   branch top, village middle, flowers bottom) and a wide viewport
+   only ever shows a ~40% vertical slice of it — centering the crop
+   keeps that slice on the village instead of the tree branch, which
+   an earlier top-biased override accidentally cropped into. */
+.backdrop-layer{ position:absolute; inset:0; z-index:0; }
 
-.bird{ position:absolute; left:-6%; width:30px; opacity:0; animation:birdCycle 36s linear infinite; pointer-events:none; }
-.bird svg{ width:100%; display:block; }
-.wing{ transform-origin:center; animation:flap .5s ease-in-out infinite alternate; }
-@keyframes flap{ from{ transform:scaleY(1); } to{ transform:scaleY(.6); } }
-@keyframes birdCycle{
-  0%{ transform:translateX(0) translateY(0); opacity:0; }
-  3%{ opacity:1; }
-  18%{ transform:translateX(124vw) translateY(-14px); opacity:1; }
-  21%{ opacity:0; }
-  100%{ transform:translateX(124vw); opacity:0; }
+/* clouds: genuinely transparent, drifting slowly and continuously */
+.cloud-sprite{
+  position:absolute; z-index:1;
+  width:clamp(170px, 20vw, 300px);
+  animation:cloudDrift 70s ease-in-out infinite;
 }
+.cloud-sprite.cloud-1{ top:5%; left:6%; }
+.cloud-sprite.cloud-2{ top:11%; left:60%; animation-duration:90s; animation-delay:-20s; }
+@keyframes cloudDrift{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(4vw); } }
 
-/* ---------- trees ---------- */
-.tree{ position:absolute; bottom:15%; width:100px; pointer-events:none; z-index:1; }
-.tree svg{ width:100%; display:block; }
-.foliage{ animation:treeSway 5.4s ease-in-out infinite; transform-origin:bottom center; }
-@keyframes treeSway{ 0%,100%{ transform:rotate(-1.3deg); } 50%{ transform:rotate(1.3deg); } }
+/* street: kept deliberately modest so it reads as a ground line, not
+   a floor filling half the screen */
+.street-layer{
+  position:absolute; left:0; right:0; bottom:0; width:100%; z-index:3;
+  height:min(13vh, 120px);
+}
+.street-layer .asset-img{ object-position:center bottom; }
 
-/* ---------- street ---------- */
-.street{ position:absolute; left:0; right:0; bottom:0; width:100%; height:17%; z-index:3; }
-.street-grass{ position:absolute; left:0; right:0; bottom:15.6%; height:2%; background:#afc8a6; opacity:.35; z-index:3; }
-
-/* ---------- storefront: one active at a time, wide enough that its
-   decorative frame stays visible beside the question card rather
-   than being fully hidden behind it ---------- */
-.storefront-stage{ position:absolute; left:0; right:0; top:14%; bottom:19%; z-index:2; }
+/* the storefront is the dominant visual element: large, anchored in
+   the upper-middle of the scene, well clear of where the question
+   card docks (see .gameplay-area in layout.css, which now sits
+   toward the BOTTOM of its space instead of dead-centre) */
+.storefront-stage{
+  position:absolute; left:0; right:0; top:9%; bottom:34%; z-index:2;
+}
 .storefront-slot{
-  position:absolute; left:50%; top:50%;
+  position:absolute;
+  left:50%; top:50%;
   transform:translate(-50%, -50%);
-  width:min(70vw, 540px);
+  width:min(58vw, 640px);
   opacity:0;
   transition:opacity 900ms ease, filter 500ms ease;
   filter:brightness(.95) saturate(.95);
   pointer-events:none;
 }
-.storefront-slot svg{ width:100%; display:block; overflow:visible; }
-.storefront-slot.active{ opacity:1; filter:brightness(1.02) saturate(1.02); z-index:1; }
+.storefront-slot.active{
+  opacity:1;
+  filter:brightness(1.03) saturate(1.03);
+  z-index:1;
+}
 .storefront-slot.flash{ animation:spotlightFlash 700ms ease; }
 @keyframes spotlightFlash{
-  0%,100%{ filter:brightness(1.02) saturate(1.02); }
-  40%{ filter:brightness(1.22) saturate(1.1); }
+  0%,100%{ filter:brightness(1.03) saturate(1.03); }
+  40%{ filter:brightness(1.24) saturate(1.12); }
 }
-.awning{ animation:awningSway 6.5s ease-in-out infinite; transform-origin:50% 40%; transform-box:fill-box; }
-@keyframes awningSway{ 0%,100%{ transform:rotate(-0.5deg); } 50%{ transform:rotate(0.5deg); } }
-.sign-board{ animation:signSway 7s ease-in-out infinite; transform-origin:50% 0%; transform-box:fill-box; }
-@keyframes signSway{ 0%,100%{ transform:rotate(-1deg); } 50%{ transform:rotate(1deg); } }
-.window-glow{ animation:winGlow 5s ease-in-out infinite; }
-@keyframes winGlow{ 0%,100%{ opacity:.88; } 50%{ opacity:1; } }
 
-/* ---------- shopkeeper: stands beside the active storefront, swaps
-   outfit colour per shop, one-shot bounce on round start ---------- */
-.shopkeeper{
-  position:absolute; z-index:4;
-  left:calc(50% + min(70vw, 540px) * 0.3);
-  bottom:17%;
-  width:clamp(70px, 8vw, 110px);
-  pointer-events:none;
+/* ---------- population: larger, clearly readable at a glance ---------- */
+.character-sprite{ position:absolute; z-index:4; pointer-events:none; }
+
+.character-sprite.walker{ bottom:9%; width:clamp(74px, 8.5vw, 130px); }
+.character-sprite.walker-1{ animation:walkRight 50s linear infinite; }
+.character-sprite.walker-2{ bottom:6%; animation:walkLeft 64s linear infinite; animation-delay:-18s; }
+.character-sprite.walker-2 .asset-img{ transform:scaleX(-1); }
+@keyframes walkRight{ from{ transform:translateX(-12vw); } to{ transform:translateX(112vw); } }
+@keyframes walkLeft{ from{ transform:translateX(112vw); } to{ transform:translateX(-12vw); } }
+
+.character-sprite.cyclist{
+  bottom:7%; width:clamp(110px, 13vw, 190px);
+  left:0;
+  animation:cyclistCross 50s linear infinite;
 }
-.shopkeeper svg{ width:100%; display:block; }
-.keeper-outfit{ fill:var(--keeper-outfit, #6fa6a0); }
-.eye{ animation:blink 4.2s ease-in-out infinite; transform-origin:center; }
-.eye.r{ animation-delay:.06s; }
-@keyframes blink{ 0%,91%,100%{ transform:scaleY(1); } 95%{ transform:scaleY(.1); } }
-.shopkeeper.bounce{ animation:keeperBounce 650ms ease; }
-@keyframes keeperBounce{ 0%,100%{ transform:translateY(0) scale(1); } 40%{ transform:translateY(-6px) scale(1.06); } }
-
-/* ---------- walkers + cyclist ---------- */
-.walker{ position:absolute; bottom:3%; width:52px; z-index:4; pointer-events:none; }
-.walker svg{ width:100%; display:block; }
-.walker.w1{ animation:walkRight 42s linear infinite; }
-.walker.w2{ bottom:1.6%; animation:walkLeft 56s linear infinite; animation-delay:-18s; }
-.walker.w2 svg{ transform:scaleX(-1); }
-.leg{ transform-origin:top center; animation:legSwing .7s ease-in-out infinite alternate; }
-.leg.back{ animation-delay:.35s; }
-@keyframes legSwing{ from{ transform:rotate(-16deg); } to{ transform:rotate(16deg); } }
-@keyframes walkRight{ from{ transform:translateX(-10vw); } to{ transform:translateX(110vw); } }
-@keyframes walkLeft{ from{ transform:translateX(110vw); } to{ transform:translateX(-10vw); } }
-
-.cyclist{ position:absolute; bottom:2.4%; width:130px; z-index:4; pointer-events:none; animation:cyclistCross 46s linear infinite; }
-.cyclist svg{ width:100%; display:block; }
-.wheel{ transform-origin:center; animation:spin 1.1s linear infinite; }
-@keyframes spin{ to{ transform:rotate(360deg); } }
 @keyframes cyclistCross{
-  0%{ transform:translateX(-18vw); opacity:0; }
-  58%{ transform:translateX(-18vw); opacity:0; }
-  62%{ opacity:1; }
-  84%{ transform:translateX(118vw); opacity:1; }
-  88%{ opacity:0; }
+  0%{ transform:translateX(-20vw); opacity:0; }
+  60%{ transform:translateX(-20vw); opacity:0; }
+  64%{ opacity:1; }
+  86%{ transform:translateX(118vw); opacity:1; }
+  89%{ opacity:0; }
   100%{ transform:translateX(118vw); opacity:0; }
 }
 
+.character-sprite.shopkeeper{
+  left:calc(50% + min(58vw, 640px) * 0.3);
+  bottom:35%;
+  width:clamp(90px, 10vw, 150px);
+}
+.character-sprite.shopkeeper.bounce{ animation:shopkeeperBounce 650ms ease; }
+@keyframes shopkeeperBounce{
+  0%,100%{ transform:translateY(0) scale(1); }
+  40%{ transform:translateY(-6px) scale(1.05); }
+}
+
+.bird-sprite{ position:absolute; z-index:4; width:clamp(48px, 5vw, 70px); pointer-events:none; }
+.bird-sprite.bird-1{ top:10%; left:0; animation:birdCycle 34s linear infinite; }
+.bird-sprite.bird-2{ top:18%; left:0; animation:birdCycle 46s linear infinite; animation-delay:-14s; }
+@keyframes birdCycle{
+  0%{ transform:translateX(-10vw) translateY(0); opacity:0; }
+  2%{ opacity:1; }
+  14%{ transform:translateX(120vw) translateY(-10px); opacity:1; }
+  16%{ opacity:0; }
+  100%{ transform:translateX(120vw); opacity:0; }
+}
+
+.paper-grain-overlay{
+  position:absolute; inset:0; z-index:5;
+  background-repeat:repeat;
+  opacity:.14;
+  mix-blend-mode:multiply;
+  pointer-events:none;
+}
+
 @media (prefers-reduced-motion: reduce){
-  .cloud, .bird, .wing, .tree, .foliage, .storefront-slot, .awning, .sign-board,
-  .window-glow, .shopkeeper, .eye, .walker, .leg, .cyclist, .wheel{
+  .cloud-sprite, .character-sprite, .bird-sprite, .storefront-slot{
     animation:none !important;
     transition:none !important;
   }
 }
 @media (max-width:760px){
-  .cyclist, .walker.w2{ display:none; }
-  .storefront-slot{ width:min(88vw, 420px); }
-  .shopkeeper{ left:calc(50% + min(88vw, 420px) * 0.32); }
+  .character-sprite.cyclist, .character-sprite.walker-2{ display:none; }
+  .storefront-slot{ width:min(84vw, 440px); }
+  .storefront-stage{ top:8%; bottom:38%; }
+  .character-sprite.shopkeeper{ left:calc(50% + min(84vw, 440px) * 0.34); }
 }
