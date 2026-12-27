@@ -91,6 +91,7 @@ function assetSlot(def, className, srcOverride){
 }
 
 let built = false;
+let townEl = null;
 let storefrontSlots = {};
 let shopkeeperImg = null;
 let shopkeeperWrap = null;
@@ -98,29 +99,43 @@ let shopkeeperWrap = null;
 export function initEnvironment(container){
   if (built) return;
   built = true;
+  townEl = container;
 
   container.appendChild(assetSlot(BACKDROP, 'backdrop-layer'));
 
   // cloud-1 loads as-is (genuine alpha); cloud-2 gets chroma-keyed
   // once its fixed data URL resolves, swapping in without a flash of
-  // the broken black box (it's inserted only once ready).
+  // the broken black box (it's inserted only once ready). A third
+  // instance of cloud-1 (reusing the same file, not a new asset) adds
+  // more sky presence instead of two small clouds in a lot of empty blue.
   container.appendChild(assetSlot(CLOUDS[0], 'cloud-sprite cloud-1'));
+  container.appendChild(assetSlot(CLOUDS[0], 'cloud-sprite cloud-3'));
   keyOutNearBlack(assetUrl(CLOUDS[1].file)).then(fixedUrl => {
     container.appendChild(assetSlot(CLOUDS[1], 'cloud-sprite cloud-2', fixedUrl));
   });
 
   container.appendChild(assetSlot(STREET, 'street-layer'));
 
-  const stage = document.createElement('div');
-  stage.className = 'storefront-stage';
-  LOCATIONS.forEach(loc => {
+  // Six shops as one street, split into a left group and a right
+  // group with a reserved gap between them for the question card —
+  // not a lift/z-index hack on top of a single centred row. This
+  // guarantees no shop is ever covered by the card regardless of the
+  // card's height (reveal/answer/result/summary are all different
+  // heights) or which shop is currently active.
+  const stageLeft = document.createElement('div');
+  stageLeft.className = 'storefront-row left';
+  const stageRight = document.createElement('div');
+  stageRight.className = 'storefront-row right';
+
+  LOCATIONS.forEach((loc, i) => {
     const def = STOREFRONTS[loc.key];
     const slot = assetSlot(def, 'storefront-slot');
     slot.dataset.key = loc.key;
-    stage.appendChild(slot);
+    (i < 3 ? stageLeft : stageRight).appendChild(slot);
     storefrontSlots[loc.key] = slot;
   });
-  container.appendChild(stage);
+  container.appendChild(stageLeft);
+  container.appendChild(stageRight);
 
   WALKERS.forEach((def, i) => {
     container.appendChild(assetSlot(def, `character-sprite walker walker-${i+1}`));
@@ -158,10 +173,13 @@ export function spotlightLocation(idx){
 
   const activeKey = LOCATIONS[idx] && LOCATIONS[idx].key;
   const activeEl = activeKey ? storefrontSlots[activeKey] : null;
-  if (shopkeeperWrap && activeEl){
-    const stageRect = activeEl.parentElement.getBoundingClientRect();
+  if (shopkeeperWrap && activeEl && townEl){
+    // measured against the town container, not the shop's own parent —
+    // the left/right groups aren't both anchored at x=0, so a
+    // parent-relative offset would be wrong for the right-hand group
+    const townRect = townEl.getBoundingClientRect();
     const shopRect = activeEl.getBoundingClientRect();
-    const left = (shopRect.left - stageRect.left) + shopRect.width * 0.82;
+    const left = (shopRect.left - townRect.left) + shopRect.width * 0.82;
     shopkeeperWrap.style.left = `${left}px`;
   }
 

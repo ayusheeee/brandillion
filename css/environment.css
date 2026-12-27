@@ -32,30 +32,24 @@
 .asset-missing span{ font-size:11px; font-weight:700; word-break:break-all; }
 .asset-missing small{ font-size:9px; opacity:.8; }
 
-/* full-bleed watercolour vista. Default (centered) object-position is
-   deliberate: the source image is a tall portrait composition (tree
-   branch top, village middle, flowers bottom) and a wide viewport
-   only ever shows a ~40% vertical slice of it — centering the crop
-   keeps that slice on the village instead of the tree branch, which
-   an earlier top-biased override accidentally cropped into. */
-/* a glimpse of the distant village, not the whole-screen backdrop.
-   Fixed vh-based box (not inset:0) so the crop window is the same
-   shape on every device instead of depending on viewport aspect
-   ratio — object-position then reliably lands on the village band
-   of the source image rather than the tree branch above it or the
-   flowers below it. */
+/* a glimpse of the distant village — sized up from the first pass
+   (was reading as a small, isolated corner sticker) so it reads as a
+   real part of the scene rather than an afterthought. Fixed vw-based
+   box (not vh) so the crop window's shape — and therefore which part
+   of the source image is visible — is identical on every device. */
 .backdrop-layer{
-  position:absolute; left:0; right:0; top:4%; z-index:0;
-  height:20vw; /* vw, not vh: keeps the crop window's shape (and
-    therefore which part of the source image is visible) identical
-    across every viewport, instead of varying with screen aspect ratio */
-  opacity:.9;
-  -webkit-mask-image:radial-gradient(ellipse 70% 75% at 38% 48%, black 48%, transparent 88%);
-  mask-image:radial-gradient(ellipse 70% 75% at 38% 48%, black 48%, transparent 88%);
+  position:absolute; left:0; right:0; top:2%; z-index:0;
+  height:28vw;
+  opacity:.92;
+  -webkit-mask-image:radial-gradient(ellipse 72% 78% at 40% 46%, black 50%, transparent 90%);
+  mask-image:radial-gradient(ellipse 72% 78% at 40% 46%, black 50%, transparent 90%);
 }
 .backdrop-layer .asset-img{ object-position:50% 54%; }
 
-/* clouds: genuinely transparent, drifting slowly and continuously */
+/* clouds: genuinely transparent, drifting slowly and continuously.
+   Three now (cloud-1 reused a second time, not a new asset) so the
+   sky has more going on instead of two small clouds in a lot of
+   empty blue. */
 .cloud-sprite{
   position:absolute; z-index:1;
   width:clamp(170px, 20vw, 300px);
@@ -63,6 +57,7 @@
 }
 .cloud-sprite.cloud-1{ top:5%; left:6%; }
 .cloud-sprite.cloud-2{ top:11%; left:60%; animation-duration:90s; animation-delay:-20s; }
+.cloud-sprite.cloud-3{ top:22%; left:34%; width:clamp(120px, 13vw, 200px); animation-duration:80s; animation-delay:-45s; opacity:.85; }
 @keyframes cloudDrift{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(4vw); } }
 
 /* street: kept deliberately modest so it reads as a ground line, not
@@ -74,48 +69,48 @@
 .street-layer .asset-img{ object-position:center bottom; }
 
 /* the six shops as ONE continuous street, not a single swapped
-   building: all six sit side by side, always visible. The current
-   round's shop steps forward (scaled up, fully lit, in front of its
-   neighbours); shops already visited settle to a normal, fully-lit
-   size; shops not yet reached stay smaller and dim — the street
-   visibly fills in with light as the player progresses, and by the
-   results screen every shop is lit (see js/game.js, which calls
-   spotlightLocation(TOTAL_ROUNDS) once all six are answered so
-   nothing is left mid-focus). */
-.storefront-stage{
-  position:absolute; left:0; right:0; top:7%; bottom:44%; z-index:2;
+   building. Split into a left group (shops 1-3) and a right group
+   (shops 4-6) with a reserved gap between them for the question
+   card — this guarantees no shop is ever covered by the card,
+   regardless of the card's height (reveal/answer/result/summary are
+   all different heights) or which shop is active. The active shop
+   steps forward (bigger, fully lit); visited shops settle to a
+   normal, fully-lit size; shops not yet reached stay smaller and
+   dim — the street visibly fills in with light as the player
+   progresses, and by the results screen every shop is lit (see
+   js/game.js, which calls spotlightLocation(TOTAL_ROUNDS) once all
+   six are answered so nothing is left mid-focus). */
+.storefront-row{
+  position:absolute; top:15%; bottom:28%; z-index:2;
+  width:33vw;
   display:flex;
   align-items:flex-end;
-  justify-content:center;
-  gap:clamp(4px, 1.4vw, 16px);
-  padding:0 1.5vw;
+  gap:clamp(6px, 1.6vw, 18px);
+  pointer-events:none;
 }
+.storefront-row.left{ left:0; justify-content:flex-end; padding-left:1.2vw; }
+.storefront-row.right{ right:0; justify-content:flex-start; padding-right:1.2vw; }
+
 .storefront-slot{
   position:relative;
-  width:clamp(90px, 11.5vw, 165px);
+  width:clamp(85px, 10.2vw, 150px);
   flex-shrink:0;
   transform-origin:center bottom; /* grows upward from the sidewalk,
     not downward into it, when scaled */
-  transform:scale(.76) translateY(16px);
-  filter:brightness(.62) saturate(.5);
+  transform:scale(.78);
+  filter:brightness(.64) saturate(.52);
   transition:transform 700ms cubic-bezier(.2,.8,.2,1), filter 700ms ease;
-  pointer-events:none;
   z-index:1;
 }
 .storefront-slot.visited{
-  transform:scale(.94) translateY(4px);
+  transform:scale(.96);
   filter:brightness(.98) saturate(.96);
   z-index:2;
 }
 .storefront-slot.active{
-  /* lifted clear of the card (which docks toward the bottom of the
-     screen and is horizontally centred — exactly where the middle
-     shops in the row sit) so the active shop's sign/roof stays
-     visible above it regardless of which of the six is active. The
-     row itself now sits higher up the screen (see .storefront-stage)
-     so this lift can stay modest instead of making the shop look
-     like it floated away from the street. */
-  transform:scale(1.4) translateY(-90px);
+  /* no lift hack needed — the left/right split already guarantees
+     the card can't cover it, so this just steps forward naturally */
+  transform:scale(1.28) translateY(-8px);
   filter:brightness(1.06) saturate(1.06);
   z-index:5;
 }
@@ -125,13 +120,22 @@
   40%{ filter:brightness(1.32) saturate(1.18); }
 }
 
-/* ---------- population: larger, clearly readable at a glance ---------- */
+/* ---------- population ---------- */
 .character-sprite{ position:absolute; z-index:4; pointer-events:none; }
 
+/* walkers: the outer element carries the long slide across the
+   street; the inner image gets its own short, continuous up/down bob
+   so it reads as footsteps rather than a flat glide. (A real walk
+   cycle would need multiple leg poses, which these single-pose
+   illustrations don't have — the bob is the honest way to suggest
+   motion without faking articulation that isn't there.) */
 .character-sprite.walker{ bottom:9%; width:clamp(74px, 8.5vw, 130px); }
 .character-sprite.walker-1{ animation:walkRight 50s linear infinite; }
 .character-sprite.walker-2{ bottom:6%; animation:walkLeft 64s linear infinite; animation-delay:-18s; }
-.character-sprite.walker-2 .asset-img{ transform:scaleX(-1); }
+.character-sprite.walker-1 .asset-img{ animation:walkerBob .62s ease-in-out infinite; }
+.character-sprite.walker-2 .asset-img{ animation:walkerBobFlipped .58s ease-in-out infinite; }
+@keyframes walkerBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+@keyframes walkerBobFlipped{ 0%,100%{ transform:scaleX(-1) translateY(0); } 50%{ transform:scaleX(-1) translateY(-5px); } }
 @keyframes walkRight{ from{ transform:translateX(-12vw); } to{ transform:translateX(112vw); } }
 @keyframes walkLeft{ from{ transform:translateX(112vw); } to{ transform:translateX(-12vw); } }
 
@@ -151,9 +155,9 @@
 
 .character-sprite.shopkeeper{
   /* left is set from JS (environment.js), measured against whichever
-     of the six slots is actually active — with six shops laid out in
-     a flex row, no fixed formula can know where that is */
-  bottom:45%;
+     of the six slots is actually active — split across a left/right
+     street, no fixed formula can know where that is */
+  bottom:30%;
   width:clamp(90px, 10vw, 150px);
   transition:left 700ms cubic-bezier(.2,.8,.2,1);
 }
@@ -163,9 +167,14 @@
   40%{ transform:translateY(-6px) scale(1.05); }
 }
 
+/* birds: a light wing-flap suggestion (bob + slight rotation) on the
+   inner image, same reasoning as the walkers — these are gliding
+   across a long, occasional path, not looping continuously. */
 .bird-sprite{ position:absolute; z-index:4; width:clamp(48px, 5vw, 70px); pointer-events:none; }
 .bird-sprite.bird-1{ top:10%; left:0; animation:birdCycle 34s linear infinite; }
 .bird-sprite.bird-2{ top:18%; left:0; animation:birdCycle 46s linear infinite; animation-delay:-14s; }
+.bird-sprite .asset-img{ animation:birdFlap .42s ease-in-out infinite; }
+@keyframes birdFlap{ 0%,100%{ transform:translateY(0) rotate(0deg); } 50%{ transform:translateY(-3px) rotate(-4deg); } }
 @keyframes birdCycle{
   0%{ transform:translateX(-10vw) translateY(0); opacity:0; }
   2%{ opacity:1; }
@@ -183,7 +192,8 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .cloud-sprite, .character-sprite, .bird-sprite, .storefront-slot{
+  .cloud-sprite, .character-sprite, .bird-sprite, .storefront-slot,
+  .walker-1 .asset-img, .walker-2 .asset-img, .bird-sprite .asset-img{
     animation:none !important;
     transition:none !important;
   }
@@ -192,7 +202,15 @@
   .character-sprite.cyclist, .character-sprite.walker-2{ display:none; }
   /* the full six-shop street is too cramped at phone width — fall
      back to a single, large, centred storefront like before */
-  .storefront-stage{ top:8%; bottom:38%; gap:0; padding:0; }
+  /* both rows become full-width and centred (overlapping is fine —
+     only the active slot ever renders, in whichever row it's in) so
+     the active shop shows centred no matter which half it's from.
+     Targets .storefront-row.left/.right explicitly: those compound
+     selectors are more specific than plain .storefront-row, so a
+     media-query rule on the base class alone wouldn't win here. */
+  .storefront-row.left, .storefront-row.right{
+    top:8%; bottom:38%; width:auto; left:0; right:0; gap:0; padding:0; justify-content:center;
+  }
   .storefront-slot{ display:none; }
   .storefront-slot.active{ display:block; width:min(84vw, 420px); transform:scale(1) translateY(0); }
 }
