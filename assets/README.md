@@ -23,7 +23,7 @@ Drop files in here with these **exact filenames** (case-sensitive) and the app w
 
 | File | Size | Depicts |
 |---|---|---|
-| `street-ground.png` | 1920×260 | Cobblestone street + sidewalk, watercolour, sits in front of the storefronts' base. Can be opaque or transparent at the top edge. |
+| `street-ground.png` | 1920×260 | Cobblestone street + sidewalk, watercolour, sits in front of the storefronts' base. Rendered with `object-fit: cover` at full viewport width — it does NOT tile/repeat, so no need for seamless left/right edges. It does overlap the bottom ~6% of each storefront, so give its top edge a soft/irregular painted fade rather than a hard straight line. |
 
 ## Paper grain overlay (1 file, optional but recommended)
 
