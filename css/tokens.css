@@ -1,29 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap');
 
 :root{
-  /* ---- Thistlewick: a storybook shopping town ---- */
-  --sky-blue:     #9FD1E8;
-  --butter:       #F6D386;
-  --coral:        #E79482;
-  --sage:         #A3C19B;
-  --lavender:     #C6B8DE;
-  --cream:        #FBF2E2;
-  --cream-deep:   #F3E5CC;
+  /* ---- Brandillion: a little town, given sparingly per surface ---- */
+  --sky-blue:  #9CCFE0;
+  --butter:    #F5D98D;
+  --coral:     #E9A9A0;
+  --sage:      #AFC8A6;
+  --lilac:     #C7B4D9;
+  --cream:     #FFF7E9;
+  --slate:     #52616A;
 
-  --ink:       #4A3B30;
-  --ink-soft:  #8A7363;
+  --cream-deep: #F7E9D2;
+  --ink:        #3D4951;  /* slate, darkened slightly for body-text contrast on cream */
+  --ink-soft:   #6E7B83;
 
   --card-bg:     var(--cream);
-  --card-border: #E3CBA6;
-  --shadow-soft: 0 10px 0 rgba(74,59,48,.08), 0 18px 32px rgba(74,59,48,.18);
-  --shadow-pill: 0 4px 0 rgba(74,59,48,.06), 0 6px 14px rgba(74,59,48,.14);
+  --card-border: #E7D4B3;
+  --shadow-soft: 0 10px 0 rgba(61,73,81,.07), 0 18px 32px rgba(61,73,81,.16);
+  --shadow-pill: 0 4px 0 rgba(61,73,81,.06), 0 6px 14px rgba(61,73,81,.12);
 
   --good:    #6FA876;
   --good-bg: #E3EEDC;
   --bad:     #D97860;
   --bad-bg:  #FBE3DB;
 
-  --font-display: 'Fraunces', Georgia, serif;
+  --font-display: 'Quicksand', system-ui, sans-serif;
   --font-body:    'Nunito Sans', system-ui, sans-serif;
   --font-mono:    'Space Mono', monospace;
 
@@ -44,25 +45,31 @@ html, body{
 
 button{
   font-family:var(--font-display);
-  font-weight:600;
+  font-weight:700;
   font-size:14px;
   border:none;
   border-radius:999px;
   padding:13px 26px;
   cursor:pointer;
   background:var(--coral);
-  color:var(--cream);
+  color:#fff;
   box-shadow:var(--shadow-pill);
   transition:transform 150ms ease, box-shadow 150ms ease;
 }
 button:hover:not(:disabled){ transform:translateY(-2px); }
-button:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 0 rgba(74,59,48,.1); }
+button:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 0 rgba(61,73,81,.1); }
 button:disabled{ opacity:.45; cursor:default; }
 button.ghost{
   background:transparent;
   border:2px solid var(--card-border);
   color:var(--ink);
   box-shadow:none;
+}
+button.primary-cta{
+  font-size:16px;
+  padding:16px 36px;
+  background:var(--coral);
+  box-shadow:0 6px 0 rgba(61,73,81,.1), 0 14px 26px rgba(233,169,160,.4);
 }
 
 input[type=text]{

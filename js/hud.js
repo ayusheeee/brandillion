@@ -1,13 +1,12 @@
-import { LAYERS, TOTAL_ROUNDS } from './data.js';
-import { answeredCount, firstUnanswered, layerFor, layerIndexFor } from './state.js';
+import { TOTAL_ROUNDS } from './locations.js';
+import { answeredCount, firstUnanswered, currentTotal } from './state.js';
 
-let pipRowEl, railEl, altitudeEl, districtEl;
+let pipRowEl, roundLabelEl, scoreEl;
 
-export function initHud({ pipRow, rail, altitude, district }){
+export function initHud({ pipRow, roundLabel, score }){
   pipRowEl = pipRow;
-  railEl = rail;
-  altitudeEl = altitude;
-  districtEl = district;
+  roundLabelEl = roundLabel;
+  scoreEl = score;
 
   for (let i=0;i<TOTAL_ROUNDS;i++){
     const p = document.createElement('div');
@@ -15,34 +14,20 @@ export function initHud({ pipRow, rail, altitude, district }){
     p.dataset.idx = i;
     pipRowEl.appendChild(p);
   }
-
-  LAYERS.forEach((l, i) => {
-    const d = document.createElement('div');
-    d.className = 'rung';
-    d.dataset.idx = i;
-    d.innerHTML = `<div class="track"></div><span class="label">${l.name}</span><span class="node"></span>`;
-    railEl.appendChild(d);
-  });
 }
 
-export function updateHud(total){
-  const layer = layerFor(total);
-  const activeIdx = layerIndexFor(total);
+export function updateHud(){
   const done = answeredCount();
-  const current = firstUnanswered();
+  const current = Math.min(firstUnanswered(), TOTAL_ROUNDS - 1);
+  const total = currentTotal();
 
-  altitudeEl.textContent = total.toLocaleString();
-  districtEl.textContent = layer.name;
+  scoreEl.textContent = total.toLocaleString();
+  const shownRound = Math.min(done + 1, TOTAL_ROUNDS);
+  roundLabelEl.textContent = String(shownRound).padStart(2,'0') + ' / ' + String(TOTAL_ROUNDS).padStart(2,'0');
 
   pipRowEl.querySelectorAll('.pip').forEach(p => {
     const i = Number(p.dataset.idx);
     p.classList.toggle('done', i < done);
-    p.classList.toggle('current', i === current && current < TOTAL_ROUNDS);
-  });
-
-  railEl.querySelectorAll('.rung').forEach(r => {
-    const i = Number(r.dataset.idx);
-    r.classList.toggle('active', i === activeIdx);
-    r.classList.toggle('passed', i < activeIdx);
+    p.classList.toggle('current', i === current && done < TOTAL_ROUNDS);
   });
 }

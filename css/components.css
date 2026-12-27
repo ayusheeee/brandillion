@@ -1,4 +1,4 @@
-/* ---------- the card: a little storefront signboard for each round ---------- */
+/* ---------- the card: mounted once per round, never recreated on tick ---------- */
 .card{
   position:relative;
   background:var(--card-bg);
@@ -23,9 +23,8 @@
 }
 .card.enter{ opacity:1; transform:translateY(0) scale(1); }
 .card.exit{ opacity:0; transform:translateY(-14px) scale(.97); transition-duration:260ms; }
-.card.score-pulse{ box-shadow:0 10px 0 rgba(74,59,48,.08), 0 0 0 4px rgba(231,148,130,.35), 0 18px 32px rgba(74,59,48,.18); }
+.card.score-pulse{ box-shadow:0 10px 0 rgba(61,73,81,.07), 0 0 0 4px rgba(233,169,160,.35), 0 18px 32px rgba(61,73,81,.16); }
 
-/* candy-stripe awning along the top edge — every storefront has one */
 .card::before{
   content:'';
   position:absolute;
@@ -36,13 +35,9 @@
   border:3px solid var(--card-border);
   border-bottom:none;
 }
+.card.card--plain::before{ content:none; }
 
-.card-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  width:100%;
-}
+.card-top{ display:flex; align-items:center; justify-content:space-between; width:100%; }
 .round-count{
   font-family:var(--font-body);
   font-weight:700;
@@ -54,19 +49,22 @@
 
 .card h1{
   font-family:var(--font-display);
-  font-weight:600;
+  font-weight:700;
   font-size:clamp(21px, 4.5vw, 28px);
   margin:0;
   line-height:1.2;
   text-wrap:balance;
   color:var(--ink);
 }
-.card p{
-  color:var(--ink-soft);
-  font-size:13.5px;
-  margin:0;
-  line-height:1.5;
+.card .location-name{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:13px;
+  color:var(--coral);
+  text-transform:uppercase;
+  letter-spacing:.04em;
 }
+.card p{ color:var(--ink-soft); font-size:13.5px; margin:0; line-height:1.5; }
 
 .icon-big{
   width:clamp(58px, 10vh, 74px);
@@ -79,13 +77,7 @@
 }
 .icon-big svg{ width:56%; height:56%; stroke:var(--ink); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 
-.card-slot{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:14px;
-  width:100%;
-}
+.card-slot{ display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
 
 /* ---------- countdown: mounted once, mutated in place every tick ---------- */
 .countdown-ring{ position:relative; width:52px; height:52px; flex-shrink:0; }
@@ -96,10 +88,7 @@
 .countdown-ring .num{
   position:absolute; inset:0;
   display:flex; align-items:center; justify-content:center;
-  font-family:var(--font-mono);
-  font-weight:700;
-  font-size:15px;
-  color:var(--ink);
+  font-family:var(--font-mono); font-weight:700; font-size:15px; color:var(--ink);
 }
 .countdown-ring.urgent .fill{ stroke:var(--bad); }
 .countdown-ring.urgent .num{ color:var(--bad); }
@@ -107,17 +96,15 @@
 @keyframes urgentPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
 
 .cat-tag{
-  font-family:var(--font-body);
-  font-weight:700;
-  font-size:11px;
-  color:var(--ink-soft);
-  text-transform:uppercase;
-  letter-spacing:.06em;
+  font-family:var(--font-body); font-weight:700; font-size:11px;
+  color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em;
 }
 
-.input-row{ display:flex; gap:8px; width:100%; }
+.input-row{ display:flex; gap:8px; width:100%; position:relative; }
 
+/* ---------- rarity reveal: escalating treatment per tier ---------- */
 .result-badge{
+  position:relative;
   border-radius:16px;
   padding:14px 16px;
   width:100%;
@@ -127,11 +114,19 @@
   opacity:0;
   transform:translateY(8px);
   animation:revealUp 380ms cubic-bezier(.2,.8,.2,1) forwards;
+  overflow:visible;
 }
 @keyframes revealUp{ to{ opacity:1; transform:translateY(0); } }
-.result-badge.valid{ background:var(--good-bg); border:2px solid var(--good); }
 .result-badge.invalid{ background:var(--bad-bg); border:2px solid var(--bad); }
-.result-badge .headline{ font-family:var(--font-display); font-weight:600; font-size:16px; color:var(--ink); }
+.result-badge.valid{ background:var(--good-bg); border:2px solid var(--good); }
+.result-badge.tier-0{ background:var(--good-bg); border-color:var(--good); }
+.result-badge.tier-1{ background:#EAF2E6; border-color:var(--sage); }
+.result-badge.tier-2{ background:#E8F3F8; border-color:var(--sky-blue); }
+.result-badge.tier-3{ background:#FCF3DE; border-color:var(--butter); }
+.result-badge.tier-4{ background:#FBEAE6; border-color:var(--coral); }
+.result-badge.tier-5{ background:#F3EBF8; border-color:var(--lilac); box-shadow:0 0 0 4px rgba(199,180,217,.25); }
+.result-badge .tier-name{ font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--ink); text-transform:uppercase; letter-spacing:.03em; }
+.result-badge .headline{ font-family:var(--font-display); font-weight:700; font-size:16px; color:var(--ink); }
 .result-badge .meta{ font-size:12.5px; color:var(--ink-soft); }
 
 .gain{
@@ -159,19 +154,57 @@
   width:100%;
 }
 
-/* ---------- summary ---------- */
+/* ---------- home screen ---------- */
+.card--home{ max-width:480px; gap:18px; }
+.card--home .tagline{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:14px;
+  color:var(--ink-soft);
+  margin-top:-10px;
+}
+.streak-badge{
+  display:flex; align-items:center; gap:8px;
+  background:var(--cream-deep);
+  border-radius:999px;
+  padding:7px 14px;
+  font-family:var(--font-mono);
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink);
+}
+.streak-badge .dot{ width:8px; height:8px; border-radius:50%; background:var(--coral); }
+.round-indicator{ font-size:12.5px; color:var(--ink-soft); }
+
+/* ---------- results + postcard ---------- */
 .summary-list{ width:100%; display:flex; flex-direction:column; gap:6px; text-align:left; }
 .summary-row{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  font-size:12.5px;
-  padding:8px 11px;
-  background:var(--cream-deep);
-  border-radius:10px;
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  font-size:12.5px; padding:8px 11px;
+  background:var(--cream-deep); border-radius:10px;
 }
-.summary-row .cat{ color:var(--ink-soft); }
-.summary-row .val{ font-family:var(--font-mono); font-weight:700; font-variant-numeric:tabular-nums; color:var(--sage); }
+.summary-row .cat{ color:var(--ink-soft); display:flex; flex-direction:column; gap:1px; }
+.summary-row .tier-label{ font-size:10.5px; font-weight:700; color:var(--coral); text-transform:uppercase; letter-spacing:.03em; }
+.summary-row .val{ font-family:var(--font-mono); font-weight:700; font-variant-numeric:tabular-nums; color:var(--sage); flex-shrink:0; }
+
+.destination-badge{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:14px; width:100%;
+  background:var(--cream-deep); border-radius:14px;
+}
+.destination-badge .standing{ font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--ink); }
+.destination-badge .destination{ font-size:12.5px; color:var(--coral); font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+.destination-badge .blurb{ font-size:12.5px; color:var(--ink-soft); text-align:center; }
+
+.postcard-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.postcard-wrap canvas{
+  width:100%; max-width:360px; height:auto;
+  border-radius:14px;
+  border:3px solid var(--card-border);
+  box-shadow:var(--shadow-soft);
+}
+.postcard-actions{ display:flex; gap:8px; }
+
 .share-box{
   font-family:var(--font-mono);
   font-size:13px;

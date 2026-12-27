@@ -1,10 +1,14 @@
-// Game state + scoring. Same localStorage key/shape and scoring math
-// as the original single-file build, so progress saved earlier today
-// keeps working.
+// Per-day game state (answers, cumulative score) and a small
+// cross-day "meta" record used for the streak + "already played
+// today" home-screen state. Both live in localStorage only — there
+// is no backend/account system in this build, so this is explicitly
+// a per-browser streak, not a global one.
 
-import { todayStr, LAYERS, DISPLAY_MAX, TOTAL_ROUNDS } from './data.js';
+import { todayStr } from './data.js';
+import { TOTAL_ROUNDS } from './locations.js';
 
 const STORAGE_KEY = 'brandillion_' + todayStr;
+const META_KEY = 'brandillion_meta';
 
 function loadState(){
   try{
@@ -27,13 +31,11 @@ export function recordAnswer(idx, answer){
   state.answers[idx] = answer;
   saveState();
 }
-
-export function getAnswer(idx){
-  return state.answers[idx];
-}
+export function getAnswer(idx){ return state.answers[idx]; }
+export function allAnswers(){ return state.answers; }
 
 export function currentTotal(){
-  return state.answers.reduce((sum,a) => sum + (a && a.done ? a.heightGained : 0), 0);
+  return state.answers.reduce((sum,a) => sum + (a && a.done ? (a.points || 0) : 0), 0);
 }
 export function answeredCount(){
   return state.answers.filter(a => a && a.done).length;
@@ -42,22 +44,41 @@ export function firstUnanswered(){
   const i = state.answers.findIndex(a => !a || !a.done);
   return i === -1 ? TOTAL_ROUNDS : i;
 }
-export function allAnswers(){
-  return state.answers;
+export function isTodayComplete(){
+  return answeredCount() === TOTAL_ROUNDS;
 }
 
-export function layerFor(meters){
-  for (const l of LAYERS){ if (meters <= l.max) return l; }
-  return LAYERS[LAYERS.length - 1];
+// ---------- cross-day meta: streak + last result ----------
+function loadMeta(){
+  try{
+    const raw = localStorage.getItem(META_KEY);
+    if (raw) return JSON.parse(raw);
+  }catch(e){}
+  return { lastCompletedDate: null, streak: 0, lastResult: null };
 }
-export function layerIndexFor(meters){
-  for (let i=0;i<LAYERS.length;i++){ if (meters <= LAYERS[i].max) return i; }
-  return LAYERS.length - 1;
+let meta = loadMeta();
+function saveMeta(){
+  try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){}
 }
 
-// 0-100 progress used to drive purely visual elements (town lighting,
-// parallax). sqrt scale spreads progress across the whole range instead
-// of cramming the first three (real-world-tiny) thresholds into a sliver.
-export function gamePctFor(total){
-  return Math.min(100, (Math.sqrt(total) / Math.sqrt(DISPLAY_MAX)) * 100);
+export function getMeta(){ return meta; }
+
+function daysBetween(a, b){
+  return Math.round((new Date(b) - new Date(a)) / 86400000);
+}
+
+// Call once, right when the 6th round's result is recorded. Safe to
+// call more than once for the same day (idempotent).
+export function recordCompletion(total, standingName, destination){
+  if (meta.lastCompletedDate === todayStr) {
+    meta.lastResult = { total, standingName, destination, date: todayStr };
+    saveMeta();
+    return meta;
+  }
+  const gap = meta.lastCompletedDate ? daysBetween(meta.lastCompletedDate, todayStr) : null;
+  meta.streak = (gap === 1) ? meta.streak + 1 : 1;
+  meta.lastCompletedDate = todayStr;
+  meta.lastResult = { total, standingName, destination, date: todayStr };
+  saveMeta();
+  return meta;
 }

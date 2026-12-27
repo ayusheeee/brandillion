@@ -1,132 +1,151 @@
-/* ---------- Thistlewick: one town, five times of day ----------
-   Instead of five disconnected scenes, the same skyline is relit as
-   you progress — morning market, soft afternoon, golden hour, dusk,
-   and a starlit evening with lanterns. Sky + sun/moon + skyline tint
-   all crossfade/transition together so a district change reads as
-   time passing, not a scene cut. */
-
+/* ---------- Brandillion: one calm storybook town ---------- */
 .town{ position:fixed; inset:0; z-index:0; overflow:hidden; }
 
-.town-sky{ position:absolute; inset:0; opacity:0; transition:opacity 1800ms ease; }
-.town-sky.active{ opacity:1; }
-.town-sky[data-idx="0"]{ background:linear-gradient(to bottom, #CDEAF7 0%, var(--sky-blue) 55%, #EAF6E9 100%); }
-.town-sky[data-idx="1"]{ background:linear-gradient(to bottom, #BFE2F2 0%, #9FC9E3 55%, #E7E3EF 100%); }
-.town-sky[data-idx="2"]{ background:linear-gradient(to bottom, #F3D2A8 0%, #E8A98C 50%, #D98E8E 100%); }
-.town-sky[data-idx="3"]{ background:linear-gradient(to bottom, #6B6FA0 0%, #8C78A8 55%, #C9A289 100%); }
-.town-sky[data-idx="4"]{ background:linear-gradient(to bottom, #272A52 0%, #3A3568 55%, #55406A 100%); }
-
-.stars{ position:absolute; inset:0 0 45% 0; opacity:0; transition:opacity 1800ms ease; }
-.stars.active{ opacity:.9; }
-.stars{
-  background-image:
-    radial-gradient(1.4px 1.4px at 14% 20%, #fff, transparent),
-    radial-gradient(1.4px 1.4px at 32% 12%, #fff, transparent),
-    radial-gradient(1.8px 1.8px at 48% 24%, #fff, transparent),
-    radial-gradient(1.4px 1.4px at 66% 10%, #fff, transparent),
-    radial-gradient(1.4px 1.4px at 80% 22%, #fff, transparent),
-    radial-gradient(1.8px 1.8px at 90% 14%, #fff, transparent),
-    radial-gradient(1.4px 1.4px at 22% 32%, #fff, transparent),
-    radial-gradient(1.4px 1.4px at 58% 34%, #fff, transparent);
-}
-
-.celestial{
-  position:absolute;
-  width:54px; height:54px;
-  border-radius:50%;
-  transition:top 1800ms ease, left 1800ms ease, background 1800ms ease, box-shadow 1800ms ease, opacity 1800ms ease;
-}
-
-/* ---------- gentle cloud drift ---------- */
-.cloud-layer{
+.town-sky{
   position:absolute; inset:0;
-  transition:transform 1300ms cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(to bottom, #CDEAF3 0%, var(--sky-blue) 48%, var(--cream) 100%);
 }
-.cloud-drift{ position:absolute; inset:0; }
-.cloud{
-  position:absolute;
-  background:#fff;
-  border-radius:50px;
-  opacity:.8;
+.sun{
+  position:absolute; top:7%; right:12%;
+  width:56px; height:56px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #FFF3D0, var(--butter));
+  box-shadow:0 0 42px rgba(245,217,141,.6);
 }
-.cloud::before, .cloud::after{
-  content:'';
-  position:absolute;
-  background:inherit;
-  border-radius:50%;
-}
-.cloud-layer.far{ opacity:.55; }
-.cloud-layer.near{ opacity:.85; }
-.cloud-layer.far  .cloud-drift{ animation:driftFar 80s ease-in-out infinite; }
-.cloud-layer.near .cloud-drift{ animation:driftNear 50s ease-in-out infinite; }
-@keyframes driftFar  { 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(3.5vw); } }
-@keyframes driftNear { 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(-5vw); } }
 
-/* ---------- the skyline: recolors + relights as a whole, cheap + cohesive ---------- */
+/* ---------- gentle, continuous cloud drift ---------- */
+.cloud-layer{ position:absolute; inset:0; }
+.cloud-drift{ position:absolute; inset:0; }
+.cloud{ position:absolute; background:#fff; border-radius:50px; opacity:.85; }
+.cloud::before, .cloud::after{ content:''; position:absolute; background:inherit; border-radius:50%; }
+.cloud-layer.far{ opacity:.6; }
+.cloud-layer.far  .cloud-drift{ animation:driftFar 90s ease-in-out infinite; }
+.cloud-layer.near .cloud-drift{ animation:driftNear 60s ease-in-out infinite; }
+@keyframes driftFar  { 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(3vw); } }
+@keyframes driftNear { 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(-4.5vw); } }
+
+/* ---------- birds: occasional, not continuous ---------- */
+.bird-wrap{ position:absolute; top:18%; left:-8%; width:22px; height:12px; color:#52616A; animation:birdCycle 34s linear infinite; }
+.bird-wrap.b2{ top:26%; animation-duration:46s; animation-delay:-14s; }
+.bird-wrap svg{ width:100%; height:100%; }
+@keyframes birdCycle{
+  0%{ transform:translateX(0) translateY(0); opacity:0; }
+  2%{ opacity:1; }
+  14%{ transform:translateX(130vw) translateY(-10px); opacity:1; }
+  16%{ opacity:0; }
+  100%{ transform:translateX(130vw); opacity:0; }
+}
+
+/* ---------- the skyline: six original storefronts ---------- */
 .skyline{
   position:absolute;
   left:0; right:0; bottom:0;
-  height:34%;
+  height:36%;
   display:flex;
   align-items:flex-end;
-  gap:clamp(6px, 1.6vw, 16px);
-  padding:0 clamp(8px, 3vw, 40px);
-  --building: var(--sage);
-  transition:filter 1800ms ease;
+  justify-content:center;
+  gap:clamp(10px, 2.2vw, 22px);
+  padding:0 clamp(10px, 3vw, 40px);
 }
 .building{
   position:relative;
-  background:var(--building);
   border-radius:16px 16px 0 0;
   flex-shrink:0;
-  filter:brightness(var(--bright, 1));
-  transition:filter 1800ms ease, background 1800ms ease;
+  filter:brightness(.92) saturate(.9);
+  transition:filter 500ms ease, box-shadow 500ms ease;
 }
 .building.dome{ border-radius:50% 50% 0 0 / 46% 46% 0 0; }
 .building.tower::after{
   content:'';
   position:absolute;
   left:50%; top:-14px;
-  width:16px; height:16px;
+  width:4px; height:16px;
   transform:translateX(-50%);
-  background:var(--coral);
-  border-radius:50%;
-  box-shadow:0 0 0 3px var(--building);
+  background:#52616A;
 }
+.building.grand::before{
+  content:'';
+  position:absolute;
+  left:50%; top:-10px;
+  width:12px; height:12px;
+  transform:translateX(-50%) rotate(45deg);
+  background:var(--coral);
+  border-radius:3px;
+}
+.building.spotlight{
+  filter:brightness(1.08) saturate(1.05);
+  box-shadow:0 -6px 24px rgba(245,217,141,.55);
+}
+.building.flash{ animation:spotlightFlash 700ms ease; }
+@keyframes spotlightFlash{
+  0%,100%{ filter:brightness(1.08) saturate(1.05); }
+  40%{ filter:brightness(1.3) saturate(1.2); }
+}
+
 .window{
   position:absolute;
   width:9px; height:11px;
   border-radius:3px;
-  background:var(--cream-deep);
-  opacity:.5;
-  transition:opacity 1800ms ease, background 1800ms ease;
+  background:var(--cream);
+  opacity:.75;
 }
-.window.lit{ background:var(--butter); opacity:1; box-shadow:0 0 8px rgba(246,211,134,.8); }
 .sign{
   position:absolute;
   top:-10px; left:50%;
-  width:34px; height:14px;
+  width:30px; height:12px;
   transform-origin:top center;
-  transform:translateX(-50%) rotate(0deg);
-  background:var(--coral);
-  border-radius:4px;
-  animation:signSway 6s ease-in-out infinite;
+  transform:translateX(-50%) rotate(-2deg);
+  background:var(--slate);
+  border-radius:3px;
+  animation:signSway 7s ease-in-out infinite;
 }
-@keyframes signSway{ 0%,100%{ transform:translateX(-50%) rotate(-3deg); } 50%{ transform:translateX(-50%) rotate(3deg); } }
+@keyframes signSway{ 0%,100%{ transform:translateX(-50%) rotate(-2deg); } 50%{ transform:translateX(-50%) rotate(2deg); } }
+
+/* ---------- street furniture ---------- */
+.tree{ position:absolute; bottom:0; width:40px; height:56px; }
+.tree.small{ width:28px; height:40px; transform-origin:bottom center; }
+.tree svg{ width:100%; height:100%; animation:treeSway 6s ease-in-out infinite; transform-origin:bottom center; }
+@keyframes treeSway{ 0%,100%{ transform:rotate(-1.4deg); } 50%{ transform:rotate(1.4deg); } }
+.bench{ position:absolute; bottom:2px; width:52px; height:26px; transform:translateX(-50%); opacity:.9; }
+.bench svg{ width:100%; height:100%; }
+.lamp{ position:absolute; bottom:0; width:18px; height:54px; }
+.lamp svg{ width:100%; height:100%; }
 
 /* ---------- a small friendly shopkeeper, peeking + blinking ---------- */
 .shopkeeper{
   position:absolute;
+  top:-34px;
   width:34px; height:34px;
-  display:flex; align-items:center; justify-content:center;
+  transition:left 600ms ease;
 }
 .shopkeeper svg{ width:100%; height:100%; }
 .shopkeeper .eye{ animation:blink 4.5s ease-in-out infinite; transform-origin:center; }
 .shopkeeper .eye.right{ animation-delay:.08s; }
 @keyframes blink{ 0%, 92%, 100%{ transform:scaleY(1); } 96%{ transform:scaleY(.1); } }
+.shopkeeper.bounce{ animation:shopkeeperBounce 650ms ease; }
+@keyframes shopkeeperBounce{
+  0%,100%{ transform:translateY(0) scale(1); }
+  40%{ transform:translateY(-6px) scale(1.06); }
+}
+
+/* ---------- one-shot celebration pieces (see js/effects.js) ---------- */
+.fx-piece{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  animation:fxBurst var(--fx-duration, 850ms) cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes fxBurst{
+  0%{ transform:translate(-50%,-50%) scale(.3); opacity:0; }
+  25%{ opacity:1; }
+  100%{ transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity:0; }
+}
 
 @media (prefers-reduced-motion: reduce){
-  .cloud-layer, .cloud-drift, .town-sky, .stars, .sign, .shopkeeper .eye, .celestial, .skyline, .building, .window{
+  .cloud-layer, .cloud-drift, .bird-wrap, .sign, .tree svg, .shopkeeper .eye, .shopkeeper.bounce, .building, .fx-piece{
     animation:none !important;
     transition:none !important;
   }
+}
+@media (max-width:760px){
+  .bench, .lamp{ display:none; }
 }

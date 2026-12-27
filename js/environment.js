@@ -1,133 +1,138 @@
-// Thistlewick, the town behind the game. Built once; recolored/relit
-// as altitude (district) progresses. The interactive card never moves
-// with this — only the backdrop does, which is what actually fixes
-// the old "card positioned by score" bug.
+// Brandillion, the town behind the game: one calm daytime scene with
+// six storefronts (one per location). Built once; the only thing that
+// changes as rounds progress is which storefront is "spotlit" — the
+// interactive card itself never moves, by design (that coupling was
+// the old positioning bug).
 
-import { gamePctFor, layerIndexFor } from './state.js';
+import { LOCATIONS } from './locations.js';
 
-const CELESTIAL_BY_DISTRICT = [
-  { top:'8%',  left:'72%', size:58, bg:'radial-gradient(circle at 35% 35%, #FFEFB0, #F6D386)', glow:'0 0 40px rgba(246,211,134,.7)' },
-  { top:'10%', left:'60%', size:54, bg:'radial-gradient(circle at 35% 35%, #FFF8E0, #F3E5B8)', glow:'0 0 34px rgba(255,248,224,.6)' },
-  { top:'34%', left:'78%', size:66, bg:'radial-gradient(circle at 35% 35%, #FFE3B0, #E8A563)', glow:'0 0 48px rgba(232,165,99,.75)' },
-  { top:'52%', left:'18%', size:44, bg:'radial-gradient(circle at 35% 35%, #EDE6F7, #C6B8DE)', glow:'0 0 30px rgba(198,184,222,.6)' },
-  { top:'14%', left:'26%', size:40, bg:'radial-gradient(circle at 35% 35%, #FFFFFF, #DCE2F5)', glow:'0 0 26px rgba(255,255,255,.65)' }
-];
-
-// each building keeps its own storefront color (variety, "charming
-// storefronts") — the shared tint overlay is what shifts with time
-// of day, not the individual shops.
-const BUILDINGS = [
-  { width:64, heightPct:48, color:'var(--sage)',     type:'plain', windows:2 },
-  { width:74, heightPct:36, color:'var(--coral)',     type:'dome',  windows:1, sign:true },
-  { width:46, heightPct:68, color:'var(--butter)',    type:'tower', windows:2, shopkeeper:true },
-  { width:60, heightPct:42, color:'var(--lavender)',  type:'plain', windows:2 },
-  { width:58, heightPct:32, color:'var(--sage)',      type:'dome',  windows:1 },
-  { width:54, heightPct:56, color:'var(--coral)',     type:'plain', windows:2, sign:true }
-];
-
-const TINT_BY_DISTRICT = [
-  'rgba(255,255,255,0)',
-  'rgba(255,255,255,.05)',
-  'rgba(232,150,90,.18)',
-  'rgba(90,70,130,.32)',
-  'rgba(30,25,70,.48)'
+const BUILDING_STYLES = [
+  { color:'var(--coral)',  type:'dome',  width:70, heightPct:46, windows:1 }, // Beauty Boulevard
+  { color:'var(--lilac)',  type:'tower', width:44, heightPct:66, windows:2 }, // Gadget Corner
+  { color:'var(--butter)', type:'plain', width:62, heightPct:40, windows:2, sign:true }, // Fashion Avenue
+  { color:'var(--sage)',   type:'dome',  width:68, heightPct:36, windows:1 }, // The Food Court
+  { color:'var(--coral)',  type:'plain', width:56, heightPct:54, windows:2 }, // Sports Square
+  { color:'var(--lilac)',  type:'dome',  width:76, heightPct:58, windows:2, sign:true, grand:true } // The Grand Boutique
 ];
 
 function shopkeeperSvg(){
   return `
     <svg viewBox="0 0 34 34">
-      <circle cx="17" cy="19" r="11" fill="#F0C6B1"/>
-      <rect class="eye left"  x="11" y="16" width="3.4" height="4.4" rx="1.4" fill="#4A3B30"/>
-      <rect class="eye right" x="19.6" y="16" width="3.4" height="4.4" rx="1.4" fill="#4A3B30"/>
-      <path d="M12 24c1.8 2 8.2 2 10 0" stroke="#4A3B30" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="17" cy="19" r="11" fill="#F5D98D"/>
+      <rect class="eye left"  x="11" y="16" width="3.4" height="4.4" rx="1.4" fill="#52616A"/>
+      <rect class="eye right" x="19.6" y="16" width="3.4" height="4.4" rx="1.4" fill="#52616A"/>
+      <path d="M12 24c1.8 2 8.2 2 10 0" stroke="#52616A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </svg>`;
+}
+function treeSvg(){
+  return `
+    <svg viewBox="0 0 30 40">
+      <rect x="13" y="26" width="4" height="12" rx="1.5" fill="#B9906B"/>
+      <circle cx="15" cy="16" r="12" fill="var(--sage)"/>
+    </svg>`;
+}
+function benchSvg(){
+  return `
+    <svg viewBox="0 0 60 30">
+      <rect x="4" y="8" width="52" height="5" rx="2" fill="#B9906B"/>
+      <rect x="4" y="18" width="52" height="5" rx="2" fill="#B9906B"/>
+      <rect x="6" y="13" width="4" height="14" fill="#8A6B4D"/>
+      <rect x="50" y="13" width="4" height="14" fill="#8A6B4D"/>
+    </svg>`;
+}
+function lampSvg(){
+  return `
+    <svg viewBox="0 0 20 60">
+      <rect x="9" y="14" width="2.4" height="40" fill="#52616A"/>
+      <circle cx="10" cy="10" r="9" fill="var(--butter)" opacity=".85"/>
+      <circle cx="10" cy="10" r="4.5" fill="#FFF7E9"/>
+    </svg>`;
+}
+function birdSvg(){
+  return `<svg viewBox="0 0 24 12"><path d="M1 8 Q6 0 12 6 Q18 0 23 8" stroke="#52616A" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
 }
 
 let built = false;
-let skylineEl, tintEl, celestialEl;
+let buildingEls = [];
+let shopkeeperEl;
 
 export function initEnvironment(container){
   if (built) return;
   built = true;
 
-  const scenes = [0,1,2,3,4].map(i => `<div class="town-sky" data-idx="${i}"></div>`).join('');
-
-  const buildingsHtml = BUILDINGS.map((b, i) => {
+  const buildingsHtml = BUILDING_STYLES.map((b, i) => {
     const windowsHtml = Array.from({length:b.windows}).map((_, wi) => {
-      const top = 14 + wi * 22;
+      const top = 16 + wi * 22;
       const left = b.width / 2 - 4 + (wi % 2 === 0 ? -10 : 10) * (b.windows > 1 ? 1 : 0);
-      return `<div class="window" data-building="${i}" data-w="${wi}" style="top:${top}px; left:${Math.max(6, left)}px;"></div>`;
+      return `<div class="window lit" style="top:${top}px; left:${Math.max(6, left)}px;"></div>`;
     }).join('');
     return `
-      <div class="building ${b.type === 'dome' ? 'dome' : ''} ${b.type === 'tower' ? 'tower' : ''}"
-           style="width:${b.width}px; height:${b.heightPct}%; --building:${b.color}; background:${b.color};">
+      <div class="building ${b.type === 'dome' ? 'dome' : ''} ${b.type === 'tower' ? 'tower' : ''} ${b.grand ? 'grand' : ''}"
+           data-idx="${i}"
+           style="width:${b.width}px; height:${b.heightPct}%; background:${b.color};">
         ${b.sign ? '<div class="sign"></div>' : ''}
         ${windowsHtml}
-        ${b.shopkeeper ? `<div class="shopkeeper" style="top:-30px; left:50%; transform:translateX(-50%);">${shopkeeperSvg()}</div>` : ''}
       </div>`;
   }).join('');
 
   container.innerHTML = `
-    ${scenes}
-    <div class="stars"></div>
-    <div class="celestial" id="celestial"></div>
+    <div class="town-sky"></div>
+    <div class="sun"></div>
 
-    <div class="cloud-layer far" id="cloudFar">
+    <div class="cloud-layer far">
       <div class="cloud-drift">
-        <div class="cloud" style="left:6%;  top:16%; width:120px; height:34px;"></div>
-        <div class="cloud" style="left:58%; top:10%; width:150px; height:40px;"></div>
-        <div class="cloud" style="left:80%; top:22%; width:100px; height:28px;"></div>
+        <div class="cloud" style="left:6%;  top:14%; width:120px; height:32px;"></div>
+        <div class="cloud" style="left:58%; top:9%; width:150px; height:38px;"></div>
       </div>
     </div>
-    <div class="cloud-layer near" id="cloudNear">
+    <div class="cloud-layer near">
       <div class="cloud-drift">
-        <div class="cloud" style="left:16%; top:30%; width:140px; height:38px;"></div>
-        <div class="cloud" style="left:68%; top:34%; width:110px; height:30px;"></div>
+        <div class="cloud" style="left:30%; top:22%; width:130px; height:34px;"></div>
+        <div class="cloud" style="left:78%; top:16%; width:100px; height:28px;"></div>
       </div>
     </div>
+
+    <div class="bird-wrap b1">${birdSvg()}</div>
+    <div class="bird-wrap b2">${birdSvg()}</div>
 
     <div class="skyline" id="skyline">
       ${buildingsHtml}
-      <div class="skyline-tint" id="skylineTint" style="position:absolute; inset:0; mix-blend-mode:multiply; pointer-events:none; transition:background 1800ms ease;"></div>
+      <div class="tree" style="left:4%;">${treeSvg()}</div>
+      <div class="tree small" style="left:38%;">${treeSvg()}</div>
+      <div class="tree" style="right:6%;">${treeSvg()}</div>
+      <div class="lamp" style="left:20%;">${lampSvg()}</div>
+      <div class="lamp" style="right:22%;">${lampSvg()}</div>
+      <div class="bench" style="left:50%;">${benchSvg()}</div>
+      <div class="shopkeeper" id="shopkeeper">${shopkeeperSvg()}</div>
     </div>
   `;
 
-  skylineEl = container.querySelector('#skyline');
-  tintEl = container.querySelector('#skylineTint');
-  celestialEl = container.querySelector('#celestial');
-
-  // give every window a stable index so lighting can be assigned by order
-  container.querySelectorAll('.window').forEach((w, i) => { w.dataset.order = i; });
+  buildingEls = Array.from(container.querySelectorAll('.building'));
+  shopkeeperEl = container.querySelector('#shopkeeper');
 }
 
-export function updateEnvironment(total){
-  const gamePct = gamePctFor(total);
-  const districtIdx = layerIndexFor(total);
-
-  document.querySelectorAll('.town-sky').forEach(el => {
-    el.classList.toggle('active', Number(el.dataset.idx) === districtIdx);
+export function spotlightLocation(idx){
+  buildingEls.forEach(b => {
+    const active = Number(b.dataset.idx) === idx;
+    b.classList.toggle('spotlight', active);
   });
-  const starsEl = document.querySelector('.stars');
-  if (starsEl) starsEl.classList.toggle('active', districtIdx >= 3);
-
-  const c = CELESTIAL_BY_DISTRICT[districtIdx];
-  if (celestialEl && c){
-    celestialEl.style.top = c.top;
-    celestialEl.style.left = c.left;
-    celestialEl.style.width = c.size + 'px';
-    celestialEl.style.height = c.size + 'px';
-    celestialEl.style.background = c.bg;
-    celestialEl.style.boxShadow = c.glow;
+  const el = buildingEls[idx];
+  if (el && shopkeeperEl){
+    const rect = el.getBoundingClientRect();
+    const parentRect = el.parentElement.getBoundingClientRect();
+    shopkeeperEl.style.left = (rect.left - parentRect.left + rect.width / 2 - 17) + 'px';
+    shopkeeperEl.classList.remove('bounce');
+    void shopkeeperEl.offsetWidth; // restart the one-shot animation
+    shopkeeperEl.classList.add('bounce');
   }
-
-  if (tintEl) tintEl.style.background = TINT_BY_DISTRICT[districtIdx];
-
-  const windows = document.querySelectorAll('.window');
-  const litCount = Math.round((windows.length) * ((districtIdx + 1) / 5));
-  windows.forEach((w, i) => w.classList.toggle('lit', i < litCount));
-
-  const far = document.getElementById('cloudFar');
-  const near = document.getElementById('cloudNear');
-  if (far) far.style.transform = `translateY(${gamePct * -0.12}vh)`;
-  if (near) near.style.transform = `translateY(${gamePct * -0.22}vh)`;
 }
+
+export function flashSpotlight(idx){
+  const el = buildingEls[idx];
+  if (!el) return;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+
+export function locationCount(){ return LOCATIONS.length; }

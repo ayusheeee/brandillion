@@ -12,16 +12,29 @@
 }
 @keyframes fadeSlideIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:translateY(0); } }
 
+.logo-wrap{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  opacity:0;
+  animation:fadeSlideIn 520ms 120ms cubic-bezier(.2,.8,.2,1) forwards;
+}
 .logo{
   font-family:var(--font-display);
   font-weight:700;
   font-size:21px;
   letter-spacing:-0.01em;
   color:var(--ink);
-  opacity:0;
-  animation:fadeSlideIn 520ms 120ms cubic-bezier(.2,.8,.2,1) forwards;
 }
 .logo .accent{ color:var(--coral); }
+.daily-tag{
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--ink-soft);
+  background:var(--cream-deep);
+  border-radius:999px;
+  padding:3px 9px;
+}
 
 .hud-right{
   display:flex;
@@ -68,64 +81,8 @@
 .stat-pill b{ font-weight:700; color:var(--ink); }
 .stat-pill .k{ color:var(--ink-soft); text-transform:uppercase; font-size:9px; letter-spacing:.06em; font-family:var(--font-body); font-weight:700; }
 
-/* ---------- town map: vertical rail showing the five times of day ---------- */
-.layer-rail{
-  position:fixed;
-  right:22px;
-  top:50%;
-  transform:translateY(-50%);
-  z-index:4;
-  display:flex;
-  flex-direction:column-reverse;
-  align-items:flex-end;
-  opacity:0;
-  animation:fadeSlideIn 520ms 380ms cubic-bezier(.2,.8,.2,1) forwards;
-}
-.layer-rail .rung{
-  position:relative;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:9px 0;
-}
-.layer-rail .rung .label{
-  font-family:var(--font-body);
-  font-weight:700;
-  font-size:11px;
-  color:var(--ink-soft);
-  opacity:0;
-  transform:translateX(6px);
-  transition:opacity 300ms, transform 300ms, color 300ms;
-  white-space:nowrap;
-  background:var(--cream);
-  padding:3px 9px;
-  border-radius:8px;
-}
-.layer-rail .rung .node{
-  width:9px; height:9px;
-  border-radius:50%;
-  background:var(--cream-deep);
-  border:2px solid var(--card-border);
-  transition:background 300ms, border-color 300ms, transform 300ms;
-  flex-shrink:0;
-}
-.layer-rail .track{
-  position:absolute;
-  right:3px;
-  top:18px;
-  bottom:-16px;
-  width:2px;
-  background:var(--card-border);
-}
-.layer-rail .rung:first-child .track{ bottom:50%; }
-.layer-rail .rung.active .label{ opacity:1; transform:translateX(0); color:var(--ink); }
-.layer-rail .rung.active .node{ background:var(--coral); border-color:var(--coral); transform:scale(1.3); }
-.layer-rail .rung.passed .node{ background:var(--sage); border-color:var(--sage); }
-@media (max-width:760px){ .layer-rail{ display:none; } }
-
-/* ---------- gameplay area: always bounded between HUD and the floor,
-   so the storefront card never moves with the player's progress —
-   only the town behind it changes. ---------- */
+/* ---------- gameplay area: always bounded between HUD and the floor —
+   the card never moves with score; only the town behind it reacts. ---------- */
 .gameplay-area{
   position:fixed;
   top:var(--hud-height);
@@ -143,4 +100,5 @@
 }
 @media (max-width:480px){
   .stat-pill .k{ display:none; }
+  .daily-tag{ display:none; }
 }

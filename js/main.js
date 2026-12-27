@@ -5,8 +5,7 @@ initGame({
   townContainerEl: document.getElementById('town'),
   hud: {
     pipRow: document.getElementById('pipRow'),
-    rail: document.getElementById('layerRail'),
-    altitude: document.getElementById('hudAltitude'),
-    district: document.getElementById('hudDistrict')
+    roundLabel: document.getElementById('roundLabel'),
+    score: document.getElementById('hudScore')
   }
 });

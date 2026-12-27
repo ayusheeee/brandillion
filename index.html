@@ -14,18 +14,23 @@
 <div class="town" id="town"></div>
 
 <div class="hud">
-  <div class="logo">brand<span class="accent">illion</span></div>
+  <div class="logo-wrap">
+    <div class="logo">brand<span class="accent">illion</span></div>
+    <div class="daily-tag" id="dailyTag"></div>
+  </div>
   <div class="hud-right">
     <div class="pip-row" id="pipRow"></div>
-    <div class="stat-pill"><span class="k">Score</span><b id="hudAltitude">0</b></div>
-    <div class="stat-pill"><span class="k">In</span><b id="hudDistrict">Market Row</b></div>
+    <div class="stat-pill"><span class="k">Round</span><b id="roundLabel">01 / 06</b></div>
+    <div class="stat-pill"><span class="k">Score</span><b id="hudScore">0</b></div>
   </div>
 </div>
 
-<div class="layer-rail" id="layerRail"></div>
-
 <div class="gameplay-area" id="gameplayArea"></div>
 
+<script type="module">
+  document.getElementById('dailyTag').textContent =
+    new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
