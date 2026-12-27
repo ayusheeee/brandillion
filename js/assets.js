@@ -1,75 +1,86 @@
 // Single source of truth for every illustrated asset the environment
-// needs. Nothing here is drawn in CSS/SVG — this just describes what
-// files environment.js expects, where, and at what size, so the real
-// artwork (watercolour storybook style, per the reference images) can
-// be dropped in without touching any code.
+// needs — updated to match the 18 real files now in assets/ (actual
+// dimensions, confirmed via inspection, not the original placeholder
+// guesses). Nothing here is drawn in CSS/SVG.
 //
 // Until a file exists at its path, environment.js renders a labeled
 // placeholder box at the correct aspect ratio (see .asset-missing in
-// css/environment.css) instead of a broken image or fake CSS art —
-// so layout/animation can be built and tested before the art lands.
+// css/environment.css) instead of a broken image or fake CSS art.
 
 export const ASSET_BASE = 'assets/';
 
-// Full-bleed backdrop: sky + distant rooftops, baked into one wash.
-// Sits behind everything, fixed, covers the viewport width.
+// Full-bleed backdrop: a complete watercolour countryside/village
+// vista (portrait source, cover-fit to the viewport). Sits behind
+// everything.
 export const BACKDROP = {
   id: 'backdrop-sky',
   file: 'backdrop-sky.jpg',
-  width: 1920, height: 600,
-  description: 'Watercolour sky with soft, irregular clouds baked in and distant rooftops along the bottom edge. Muted dusty-blue sky, warm cream near the horizon. No storefronts — those are separate layers.'
+  width: 500, height: 706,
+  description: 'Watercolour countryside vista with a distant village, used as the full-bleed backdrop.'
 };
 
-// Independent drifting cloud sprites (layered in front of the backdrop,
-// so they can drift without repainting the whole sky).
+// Independent drifting cloud sprites, layered in front of the
+// backdrop so they can move without repainting the whole sky.
+// NOTE: cloud-2.png was delivered with no alpha channel (solid black
+// background, confirmed by pixel inspection) — compensated with
+// mix-blend-mode: screen in CSS rather than treated as broken.
 export const CLOUDS = [
-  { id:'cloud-1', file:'cloud-1.png', width:300, height:130, description:'A single soft watercolour cloud, irregular organic edges, transparent background.' },
-  { id:'cloud-2', file:'cloud-2.png', width:240, height:100, description:'A second, smaller watercolour cloud shape, transparent background.' }
+  { id:'cloud-1', file:'cloud-1.png', width:1906, height:825, description:'Soft watercolour cloud, transparent background.' },
+  { id:'cloud-2', file:'cloud-2.png', width:1907, height:825, description:'Second cloud. No alpha channel as delivered — rendered with a screen blend to drop its black background.' }
 ];
 
-// The street surface: cobblestones/sidewalk, sits in front of the
-// storefronts' base and behind the interactive card.
+// The street surface: sits in front of the storefronts' base.
 export const STREET = {
   id:'street-ground',
   file:'street-ground.png',
-  width:1920, height:260,
-  description:'Cobblestone street and sidewalk in watercolour, consistent with the storefront style. Tileable or cover-fit horizontally.'
+  width:2172, height:724,
+  description:'Cobblestone street + sidewalk, transparent above the grass/flower cutout line.'
 };
 
-// Optional paper-grain overlay: a tileable semi-transparent texture
-// laid over the whole scene (mix-blend-mode: multiply) to unify
-// everything with one consistent hand-painted-paper feel.
+// Paper-grain overlay: tileable texture laid over the whole scene
+// (mix-blend-mode: multiply) for one consistent hand-painted-paper
+// feel. Delivered opaque (no alpha) — expected, since multiply +
+// low CSS opacity is what makes it "subtle," not the file's own alpha.
 export const PAPER_GRAIN = {
   id:'paper-grain',
   file:'paper-grain.png',
-  width:512, height:512,
-  description:'Tileable, mostly-transparent paper/watercolour-grain texture. Applied over the whole scene at low opacity with mix-blend-mode: multiply.'
+  width:1254, height:1254,
+  description:'Tileable warm paper-grain texture, applied at low opacity with mix-blend-mode: multiply.'
 };
 
 // One storefront illustration per round location. All six share the
-// same canvas size so swapping the "active" one never shifts layout.
-// Each should read as a distinct, original shop belonging to the same
-// illustrated street (own awning colour, sign, window display, small
-// details) — not a generic template recoloured.
+// exact same native size (1419x1109) so swapping the active one
+// never shifts layout or requires cropping.
 export const STOREFRONTS = {
-  beauty:   { id:'storefront-beauty',   file:'storefront-beauty.png',   width:820, height:640, description:'Beauty Boulevard: a perfumery/cosmetics shopfront. Soft rose/dusty-pink awning, a hand-painted sign, a window display of bottles and jars.' },
-  gadget:   { id:'storefront-gadget',   file:'storefront-gadget.png',   width:820, height:640, description:'Gadget Corner: a small electronics/repair shop. Muted teal awning, a window display of devices and wires, a bit more cluttered/workshop-like.' },
-  fashion:  { id:'storefront-fashion',  file:'storefront-fashion.png',  width:820, height:640, description:'Fashion Avenue: a clothing boutique. Warm terracotta or ochre awning, a dressed mannequin or garments in the window.' },
-  food:     { id:'storefront-food',     file:'storefront-food.png',     width:820, height:640, description:'The Food Court: a bakery/cafe-like storefront. Butter-yellow striped awning, pastries/cups visible in the window.' },
-  sports:   { id:'storefront-sports',   file:'storefront-sports.png',   width:820, height:640, description:'Sports Square: a sporting-goods shop. Sage-green awning, balls/rackets/shoes in the window.' },
-  boutique: { id:'storefront-boutique', file:'storefront-boutique.png', width:820, height:640, description:'The Grand Boutique: the grandest shop on the street. Dusty rose + warm ochre trim, tallest facade, a handbag or jewellery displayed in the window.' }
+  beauty:   { id:'storefront-beauty',   file:'storefront-beauty.png',   width:1419, height:1109, description:'Beauty Boulevard perfumery.' },
+  gadget:   { id:'storefront-gadget',   file:'storefront-gadget.png',   width:1419, height:1109, description:'Gadget Corner electronics shop.' },
+  fashion:  { id:'storefront-fashion',  file:'storefront-fashion.png',  width:1419, height:1109, description:'Fashion Avenue boutique.' },
+  food:     { id:'storefront-food',     file:'storefront-food.png',     width:1419, height:1109, description:'The Food Court bakery/cafe.' },
+  sports:   { id:'storefront-sports',   file:'storefront-sports.png',   width:1419, height:1109, description:'Sports Square sporting-goods shop.' },
+  boutique: { id:'storefront-boutique', file:'storefront-boutique.png', width:1419, height:1109, description:'The Grand Boutique.' }
 };
 
-// Small population sprites, each animated independently of the
-// storefront that happens to be active (see css/environment.css for
-// the walk/cycle/flight keyframes already wired to these classes).
-export const CHARACTERS = [
-  { id:'character-shopkeeper', file:'character-shopkeeper.png', width:160, height:220, description:'A shopkeeper figure standing near a doorway. Static pose is fine; a subtle idle animation is a nice-to-have, not required.' },
-  { id:'character-walker-1',   file:'character-walker-1.png',   width:140, height:220, description:'A pedestrian figure, side profile, mid-stride — used in a slow left-to-right walk loop across the street.' },
-  { id:'character-walker-2',   file:'character-walker-2.png',   width:140, height:220, description:'A second, distinct pedestrian figure for variety in the walk loop.' },
-  { id:'character-cyclist',    file:'character-cyclist.png',    width:200, height:160, description:'A person riding a bicycle, side profile — used occasionally, not continuously.' },
-  { id:'bird-1',                file:'bird-1.png',                width:60,  height:40,  description:'A single bird in flight, simple side silhouette with a little watercolour texture.' },
-  { id:'bird-2',                file:'bird-2.png',                width:54,  height:36,  description:'A second bird, for variety.' }
+// Population sprites. Two shopkeeper variants were delivered (not the
+// single one originally spec'd) — alternated by round index rather
+// than renamed. Each is animated independently of which storefront
+// is currently active.
+export const SHOPKEEPERS = [
+  { id:'character-shopkeeper-1', file:'character-shopkeeper-1.png', width:1070, height:1470, description:'Shopkeeper variant 1.' },
+  { id:'character-shopkeeper-2', file:'character-shopkeeper-2.png', width:1070, height:1470, description:'Shopkeeper variant 2.' }
+];
+
+export const WALKERS = [
+  { id:'character-walker-1', file:'character-walker-1.png', width:1024, height:1536, description:'Pedestrian, faces/walks right — used left-to-right.' },
+  { id:'character-walker-2', file:'character-walker-2.png', width:1024, height:1536, description:'Pedestrian, faces/walks right in the source art but is flipped in CSS to walk right-to-left per spec.' }
+];
+
+export const CYCLIST = {
+  id:'character-cyclist', file:'character-cyclist.png', width:1402, height:1122, description:'Cyclist, faces/moves right — crosses occasionally, not continuously.'
+};
+
+export const BIRDS = [
+  { id:'bird-1', file:'bird-1.png', width:1536, height:1024, description:'Bird in flight.' },
+  { id:'bird-2', file:'bird-2.png', width:1536, height:1024, description:'Second bird.' }
 ];
 
 export function assetUrl(file){

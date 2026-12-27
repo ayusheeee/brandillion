@@ -7,10 +7,10 @@
   background:var(--cream); /* shows through until backdrop-sky.jpg exists */
 }
 
-.asset-img{ width:100%; height:100%; object-fit:cover; display:block; }
+.asset-img{ width:100%; height:100%; object-fit:cover; display:block; object-position:center; }
 
-/* shown until the real file exists at its path — correct aspect
-   ratio reserved so swapping in real art never shifts layout */
+/* shown only if a file genuinely fails to load — correct aspect
+   ratio reserved so swapping in the real file never shifts layout */
 .asset-missing{
   width:100%; height:100%;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
@@ -26,77 +26,96 @@
 .asset-missing span{ font-size:11px; font-weight:700; word-break:break-all; }
 .asset-missing small{ font-size:9px; opacity:.8; }
 
-.backdrop-layer{
-  position:absolute; top:0; left:0; width:100%; z-index:0;
-  max-height:62%;
-}
+/* full-bleed watercolour countryside vista */
+.backdrop-layer{ position:absolute; inset:0; z-index:0; }
+.backdrop-layer .asset-img{ object-position:50% 30%; } /* keeps the village + tree, crops the near foreground */
 
+/* drifting clouds, layered over the sky portion of the backdrop */
 .cloud-sprite{
   position:absolute; z-index:1;
-  width:clamp(140px, 16vw, 240px);
+  width:clamp(170px, 20vw, 300px);
   animation:cloudDrift 70s ease-in-out infinite;
 }
-.cloud-sprite.cloud-1{ top:8%; left:8%; }
-.cloud-sprite.cloud-2{ top:14%; left:62%; animation-duration:90s; animation-delay:-20s; }
+.cloud-sprite.cloud-1{ top:6%; left:6%; }
+.cloud-sprite.cloud-2{ top:12%; left:60%; animation-duration:90s; animation-delay:-20s; }
+/* cloud-2.png has no alpha channel as delivered (solid black
+   background) — screen blend drops the black against the sky behind
+   it instead of showing a box. */
+.cloud-sprite.cloud-2 .asset-img{ mix-blend-mode:screen; }
 @keyframes cloudDrift{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(4vw); } }
 
+/* foreground street: crop toward the bottom (actual cobblestone),
+   not the top (the transparent headroom above the grass line) */
 .street-layer{
   position:absolute; left:0; right:0; bottom:0; width:100%; z-index:3;
-  max-height:22%;
+  height:min(24vh, 230px);
 }
+.street-layer .asset-img{ object-position:center bottom; }
 
+/* the one active storefront for the current round, wide enough that
+   its decorative edges (vines/awning) stay visible beside the
+   question card rather than being fully hidden behind it */
 .storefront-stage{
-  position:absolute; left:0; right:0; bottom:16%; height:48%; z-index:2;
+  position:absolute; left:0; right:0; top:14%; bottom:18%; z-index:2;
 }
 .storefront-slot{
   position:absolute;
-  left:50%; bottom:0;
-  transform:translateX(-50%);
-  width:min(58vw, 460px);
+  left:50%; top:50%;
+  transform:translate(-50%, -50%);
+  width:min(74vw, 580px);
   opacity:0;
   transition:opacity 900ms ease, filter 500ms ease;
-  filter:brightness(.94) saturate(.92);
+  filter:brightness(.95) saturate(.94);
+  pointer-events:none;
 }
 .storefront-slot.active{
   opacity:1;
-  filter:brightness(1.04) saturate(1.02);
+  filter:brightness(1.02) saturate(1.02);
   z-index:1;
 }
 .storefront-slot.flash{ animation:spotlightFlash 700ms ease; }
 @keyframes spotlightFlash{
-  0%,100%{ filter:brightness(1.04) saturate(1.02); }
-  40%{ filter:brightness(1.22) saturate(1.1); }
+  0%,100%{ filter:brightness(1.02) saturate(1.02); }
+  40%{ filter:brightness(1.2) saturate(1.1); }
 }
 
 /* ---------- population: animated independently of whichever
    storefront is currently active ---------- */
-.character-sprite{ position:absolute; z-index:4; }
-.character-sprite.walker{ bottom:4%; width:clamp(50px, 6vw, 86px); }
-.character-sprite.walker-1{ animation:walkAcross 55s linear infinite; }
-.character-sprite.walker-2{ animation:walkAcross 70s linear infinite reverse; bottom:2%; animation-delay:-18s; }
-@keyframes walkAcross{
-  from{ transform:translateX(-10vw); }
-  to{ transform:translateX(110vw); }
-}
+.character-sprite{ position:absolute; z-index:4; pointer-events:none; }
 
+.character-sprite.walker{ bottom:3%; width:clamp(50px, 6vw, 86px); }
+.character-sprite.walker-1{ animation:walkRight 58s linear infinite; }
+/* walker-2's source art faces/walks right, but it needs to travel
+   right-to-left per spec — flipped horizontally so it visually faces
+   its direction of travel instead of appearing to walk backward. */
+.character-sprite.walker-2{ bottom:1.5%; animation:walkLeft 74s linear infinite; animation-delay:-20s; }
+.character-sprite.walker-2 .asset-img{ transform:scaleX(-1); }
+@keyframes walkRight{ from{ transform:translateX(-12vw); } to{ transform:translateX(112vw); } }
+@keyframes walkLeft{ from{ transform:translateX(112vw); } to{ transform:translateX(-12vw); } }
+
+/* cyclist: genuinely occasional — mostly parked off-screen, crosses
+   briefly every ~50s rather than looping continuously */
 .character-sprite.cyclist{
-  bottom:3%; width:clamp(70px, 9vw, 120px);
-  left:-15%;
-  animation:cycleCycle 40s linear infinite;
-  animation-play-state:paused;
+  bottom:2%; width:clamp(74px, 9vw, 130px);
+  left:0;
+  animation:cyclistCross 50s linear infinite;
 }
-@keyframes cycleCycle{
-  0%{ transform:translateX(0); opacity:0; }
-  2%{ opacity:1; }
-  55%{ transform:translateX(130vw); opacity:1; }
-  57%{ opacity:0; }
-  100%{ transform:translateX(130vw); opacity:0; }
+@keyframes cyclistCross{
+  0%{ transform:translateX(-20vw); opacity:0; }
+  60%{ transform:translateX(-20vw); opacity:0; }
+  64%{ opacity:1; }
+  86%{ transform:translateX(118vw); opacity:1; }
+  89%{ opacity:0; }
+  100%{ transform:translateX(118vw); opacity:0; }
 }
-.character-sprite.cyclist{ animation-play-state:running; }
 
+/* shopkeeper: stands beside whichever storefront is active; swaps
+   between the two delivered variants by round and does a one-shot
+   greeting bounce on round start (not a continuous loop) */
 .character-sprite.shopkeeper{
-  bottom:14%; width:clamp(60px, 7vw, 90px);
-  transition:left 600ms ease;
+  left:calc(50% + min(74vw, 580px) * 0.28);
+  bottom:16%;
+  width:clamp(64px, 7.5vw, 100px);
 }
 .character-sprite.shopkeeper.bounce{ animation:shopkeeperBounce 650ms ease; }
 @keyframes shopkeeperBounce{
@@ -104,21 +123,22 @@
   40%{ transform:translateY(-6px) scale(1.05); }
 }
 
-.bird-sprite{ position:absolute; z-index:4; width:clamp(32px, 3.4vw, 46px); }
-.bird-sprite.bird-1{ top:16%; left:-8%; animation:birdCycle 34s linear infinite; }
-.bird-sprite.bird-2{ top:24%; left:-8%; animation:birdCycle 46s linear infinite; animation-delay:-14s; }
+/* birds: occasional, long idle gaps between crossings */
+.bird-sprite{ position:absolute; z-index:4; width:clamp(34px, 3.6vw, 48px); pointer-events:none; }
+.bird-sprite.bird-1{ top:14%; left:0; animation:birdCycle 34s linear infinite; }
+.bird-sprite.bird-2{ top:22%; left:0; animation:birdCycle 46s linear infinite; animation-delay:-14s; }
 @keyframes birdCycle{
-  0%{ transform:translateX(0) translateY(0); opacity:0; }
+  0%{ transform:translateX(-10vw) translateY(0); opacity:0; }
   2%{ opacity:1; }
-  14%{ transform:translateX(130vw) translateY(-10px); opacity:1; }
+  14%{ transform:translateX(120vw) translateY(-10px); opacity:1; }
   16%{ opacity:0; }
-  100%{ transform:translateX(130vw); opacity:0; }
+  100%{ transform:translateX(120vw); opacity:0; }
 }
 
 .paper-grain-overlay{
   position:absolute; inset:0; z-index:5;
   background-repeat:repeat;
-  opacity:.16;
+  opacity:.14;
   mix-blend-mode:multiply;
   pointer-events:none;
 }
@@ -131,4 +151,5 @@
 }
 @media (max-width:760px){
   .character-sprite.cyclist, .character-sprite.walker-2{ display:none; }
+  .storefront-slot{ width:min(86vw, 420px); }
 }

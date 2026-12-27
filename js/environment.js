@@ -1,22 +1,21 @@
-// Brandillion's street, built entirely from illustrated assets (see
-// js/assets.js for the manifest) — no CSS/SVG shapes standing in for
-// buildings or characters. Until a real file exists at its path, each
-// slot renders a labeled placeholder at the correct aspect ratio
-// (css/environment.css .asset-missing) so layout and animation can be
-// built/tested ahead of the artwork.
+// Brandillion's street, built entirely from the 18 illustrated assets
+// in assets/ (see js/assets.js for the manifest). No CSS/SVG shapes
+// stand in for buildings or characters. A labeled placeholder box
+// renders only if a file is genuinely missing/fails to load.
 //
-// The gameplay card lives entirely outside this module (see card.js /
+// The gameplay card lives entirely outside this module (card.js /
 // game.js, mounted into .gameplay-area) and is never affected by
-// anything here — swapping or animating the environment can never
-// move or obscure it.
+// anything here.
 
-import { assetUrl, BACKDROP, CLOUDS, STREET, PAPER_GRAIN, STOREFRONTS, CHARACTERS } from './assets.js';
+import {
+  assetUrl, BACKDROP, CLOUDS, STREET, PAPER_GRAIN, STOREFRONTS,
+  SHOPKEEPERS, WALKERS, CYCLIST, BIRDS
+} from './assets.js';
 import { LOCATIONS } from './locations.js';
 
-function placeholderEl(def, extraClass){
+function placeholderEl(def){
   const el = document.createElement('div');
-  el.className = 'asset-missing ' + (extraClass || '');
-  el.style.aspectRatio = `${def.width} / ${def.height}`;
+  el.className = 'asset-missing';
   el.innerHTML = `<span>${def.file}</span><small>${def.width}×${def.height}</small>`;
   return el;
 }
@@ -31,10 +30,10 @@ function assetSlot(def, className){
   const img = document.createElement('img');
   img.alt = def.description || def.id;
   img.className = 'asset-img';
+  img.dataset.assetId = def.id;
   img.onerror = () => {
     wrap.innerHTML = '';
-    const ph = placeholderEl(def);
-    wrap.appendChild(ph);
+    wrap.appendChild(placeholderEl(def));
   };
   img.src = assetUrl(def.file);
   wrap.appendChild(img);
@@ -42,23 +41,21 @@ function assetSlot(def, className){
 }
 
 let built = false;
-let storefrontSlots = {}; // key -> element
-let shopkeeperSlot = null;
+let storefrontSlots = {}; // location key -> element
+let shopkeeperImg = null;
+let shopkeeperWrap = null;
 
 export function initEnvironment(container){
   if (built) return;
   built = true;
 
-  const backdrop = assetSlot(BACKDROP, 'backdrop-layer');
-  container.appendChild(backdrop);
+  container.appendChild(assetSlot(BACKDROP, 'backdrop-layer'));
 
   CLOUDS.forEach((def, i) => {
-    const cloud = assetSlot(def, `cloud-sprite cloud-${i+1}`);
-    container.appendChild(cloud);
+    container.appendChild(assetSlot(def, `cloud-sprite cloud-${i+1}`));
   });
 
-  const street = assetSlot(STREET, 'street-layer');
-  container.appendChild(street);
+  container.appendChild(assetSlot(STREET, 'street-layer'));
 
   const stage = document.createElement('div');
   stage.className = 'storefront-stage';
@@ -71,25 +68,18 @@ export function initEnvironment(container){
   });
   container.appendChild(stage);
 
-  const walkers = CHARACTERS.filter(c => c.id.startsWith('character-walker'));
-  walkers.forEach((def, i) => {
-    const el = assetSlot(def, `character-sprite walker walker-${i+1}`);
-    container.appendChild(el);
+  WALKERS.forEach((def, i) => {
+    container.appendChild(assetSlot(def, `character-sprite walker walker-${i+1}`));
   });
 
-  const cyclistDef = CHARACTERS.find(c => c.id === 'character-cyclist');
-  if (cyclistDef) container.appendChild(assetSlot(cyclistDef, 'character-sprite cyclist'));
+  container.appendChild(assetSlot(CYCLIST, 'character-sprite cyclist'));
 
-  const shopkeeperDef = CHARACTERS.find(c => c.id === 'character-shopkeeper');
-  if (shopkeeperDef){
-    shopkeeperSlot = assetSlot(shopkeeperDef, 'character-sprite shopkeeper');
-    container.appendChild(shopkeeperSlot);
-  }
+  shopkeeperWrap = assetSlot(SHOPKEEPERS[0], 'character-sprite shopkeeper');
+  shopkeeperImg = shopkeeperWrap.querySelector('img');
+  container.appendChild(shopkeeperWrap);
 
-  const birds = CHARACTERS.filter(c => c.id.startsWith('bird-'));
-  birds.forEach((def, i) => {
-    const el = assetSlot(def, `bird-sprite bird-${i+1}`);
-    container.appendChild(el);
+  BIRDS.forEach((def, i) => {
+    container.appendChild(assetSlot(def, `bird-sprite bird-${i+1}`));
   });
 
   const grain = document.createElement('div');
@@ -103,14 +93,20 @@ export function spotlightLocation(idx){
   Object.entries(storefrontSlots).forEach(([key, el]) => {
     el.classList.toggle('active', key === activeKey);
   });
-  if (shopkeeperSlot){
-    const activeEl = storefrontSlots[activeKey];
-    if (activeEl){
-      shopkeeperSlot.style.left = `calc(${(idx + 0.5) / LOCATIONS.length * 100}% - 80px)`;
+
+  // alternate shopkeeper variant by round, swap the <img> src directly
+  if (shopkeeperImg){
+    const def = SHOPKEEPERS[idx % SHOPKEEPERS.length];
+    if (shopkeeperImg.dataset.assetId !== def.id){
+      shopkeeperImg.dataset.assetId = def.id;
+      shopkeeperImg.src = assetUrl(def.file);
+      shopkeeperImg.alt = def.description;
     }
-    shopkeeperSlot.classList.remove('bounce');
-    void shopkeeperSlot.offsetWidth;
-    shopkeeperSlot.classList.add('bounce');
+  }
+  if (shopkeeperWrap){
+    shopkeeperWrap.classList.remove('bounce');
+    void shopkeeperWrap.offsetWidth; // restart the one-shot animation
+    shopkeeperWrap.classList.add('bounce');
   }
 }
 
