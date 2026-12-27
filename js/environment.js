@@ -171,7 +171,17 @@ export function spotlightLocation(idx){
     el.classList.toggle('visited', i < idx);
   });
 
-  const activeKey = LOCATIONS[idx] && LOCATIONS[idx].key;
+  // For positioning the shopkeeper specifically: fall back to the
+  // last shop when idx is out of range (the results "settle" call).
+  // Without this, reaching results via "View your postcard" from the
+  // home screen -- i.e. never calling this with a real round idx in
+  // the current page load -- left the shopkeeper's position entirely
+  // unset, defaulting to the browser's fallback (near the left edge,
+  // standing beside nothing). The active/visited classes above are
+  // unaffected by this clamp: they still key off the real idx, so
+  // "no shop active" during results stays correct.
+  const refIdx = Math.max(0, Math.min(idx, LOCATIONS.length - 1));
+  const activeKey = LOCATIONS[refIdx] && LOCATIONS[refIdx].key;
   const activeEl = activeKey ? storefrontSlots[activeKey] : null;
   if (shopkeeperWrap && activeEl && townEl){
     // measured against the town container, not the shop's own parent —
