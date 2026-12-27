@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  /* ---- Thistlewick: a storybook shopping town ---- */
+  --sky-blue:     #9FD1E8;
+  --butter:       #F6D386;
+  --coral:        #E79482;
+  --sage:         #A3C19B;
+  --lavender:     #C6B8DE;
+  --cream:        #FBF2E2;
+  --cream-deep:   #F3E5CC;
+
+  --ink:       #4A3B30;
+  --ink-soft:  #8A7363;
+
+  --card-bg:     var(--cream);
+  --card-border: #E3CBA6;
+  --shadow-soft: 0 10px 0 rgba(74,59,48,.08), 0 18px 32px rgba(74,59,48,.18);
+  --shadow-pill: 0 4px 0 rgba(74,59,48,.06), 0 6px 14px rgba(74,59,48,.14);
+
+  --good:    #6FA876;
+  --good-bg: #E3EEDC;
+  --bad:     #D97860;
+  --bad-bg:  #FBE3DB;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body:    'Nunito Sans', system-ui, sans-serif;
+  --font-mono:    'Space Mono', monospace;
+
+  --hud-height: 68px;
+  --safe-bottom: 20px;
+}
+
+*{ box-sizing:border-box; }
+
+html, body{
+  margin:0;
+  height:100%;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--font-body);
+  overflow:hidden; /* viewport-locked by design: no page scrolling */
+}
+
+button{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:14px;
+  border:none;
+  border-radius:999px;
+  padding:13px 26px;
+  cursor:pointer;
+  background:var(--coral);
+  color:var(--cream);
+  box-shadow:var(--shadow-pill);
+  transition:transform 150ms ease, box-shadow 150ms ease;
+}
+button:hover:not(:disabled){ transform:translateY(-2px); }
+button:active:not(:disabled){ transform:translateY(0); box-shadow:0 2px 0 rgba(74,59,48,.1); }
+button:disabled{ opacity:.45; cursor:default; }
+button.ghost{
+  background:transparent;
+  border:2px solid var(--card-border);
+  color:var(--ink);
+  box-shadow:none;
+}
+
+input[type=text]{
+  flex:1;
+  border:2px solid var(--card-border);
+  background:#fff;
+  color:var(--ink);
+  border-radius:14px;
+  padding:12px 14px;
+  font-size:14px;
+  font-family:var(--font-body);
+  font-weight:600;
+}
+input[type=text]:focus{ outline:none; border-color:var(--coral); }
+input[type=text]::placeholder{ color:var(--ink-soft); font-weight:400; }
