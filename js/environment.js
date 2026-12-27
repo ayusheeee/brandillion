@@ -1,118 +1,67 @@
-// Brandillion's street, built entirely from the 18 illustrated assets
-// in assets/ (see js/assets.js for the manifest). No CSS/SVG shapes
-// stand in for buildings or characters. A labeled placeholder box
-// renders only if a file is genuinely missing/fails to load.
+// Orchestrates Brandillion's native SVG/CSS town (js/town/*). Public
+// API is unchanged from every previous version of this module, so
+// game.js needed zero changes for this rebuild: initEnvironment(),
+// spotlightLocation(idx), flashSpotlight(idx).
 //
-// The gameplay card lives entirely outside this module (card.js /
-// game.js, mounted into .gameplay-area) and is never affected by
-// anything here.
+// Everything is built ONCE (scene + all six storefronts) and never
+// recreated afterward -- only visibility/colour/position are mutated
+// per round. That's the same "no remount" principle that fixed the
+// countdown flicker bug earlier in this project, applied here too.
 
-import {
-  assetUrl, BACKDROP, CLOUDS, STREET, PAPER_GRAIN, STOREFRONTS,
-  SHOPKEEPERS, WALKERS, CYCLIST, BIRDS
-} from './assets.js';
+import { initScene } from './town/scene.js';
+import { buildStorefrontSVG } from './town/storefront.js';
+import { THEMES } from './town/theme.js';
 import { LOCATIONS } from './locations.js';
-
-function placeholderEl(def){
-  const el = document.createElement('div');
-  el.className = 'asset-missing';
-  el.innerHTML = `<span>${def.file}</span><small>${def.width}×${def.height}</small>`;
-  return el;
-}
-
-// Returns a wrapper div containing either the loaded <img> or a
-// placeholder, swapping automatically if the file 404s.
-function assetSlot(def, className){
-  const wrap = document.createElement('div');
-  wrap.className = className || '';
-  wrap.style.aspectRatio = `${def.width} / ${def.height}`;
-
-  const img = document.createElement('img');
-  img.alt = def.description || def.id;
-  img.className = 'asset-img';
-  img.dataset.assetId = def.id;
-  img.onerror = () => {
-    wrap.innerHTML = '';
-    wrap.appendChild(placeholderEl(def));
-  };
-  img.src = assetUrl(def.file);
-  wrap.appendChild(img);
-  return wrap;
-}
 
 let built = false;
 let storefrontSlots = {}; // location key -> element
-let shopkeeperImg = null;
-let shopkeeperWrap = null;
+let shopkeeperEl = null;
 
 export function initEnvironment(container){
   if (built) return;
   built = true;
 
-  container.appendChild(assetSlot(BACKDROP, 'backdrop-layer'));
-
-  CLOUDS.forEach((def, i) => {
-    container.appendChild(assetSlot(def, `cloud-sprite cloud-${i+1}`));
-  });
-
-  container.appendChild(assetSlot(STREET, 'street-layer'));
+  const scene = initScene(container);
+  shopkeeperEl = scene.shopkeeper;
 
   const stage = document.createElement('div');
   stage.className = 'storefront-stage';
   LOCATIONS.forEach(loc => {
-    const def = STOREFRONTS[loc.key];
-    const slot = assetSlot(def, 'storefront-slot');
+    const theme = THEMES[loc.key];
+    const slot = document.createElement('div');
+    slot.className = 'storefront-slot';
     slot.dataset.key = loc.key;
+    slot.innerHTML = buildStorefrontSVG(theme);
     stage.appendChild(slot);
     storefrontSlots[loc.key] = slot;
   });
-  container.appendChild(stage);
-
-  WALKERS.forEach((def, i) => {
-    container.appendChild(assetSlot(def, `character-sprite walker walker-${i+1}`));
-  });
-
-  container.appendChild(assetSlot(CYCLIST, 'character-sprite cyclist'));
-
-  shopkeeperWrap = assetSlot(SHOPKEEPERS[0], 'character-sprite shopkeeper');
-  shopkeeperImg = shopkeeperWrap.querySelector('img');
-  container.appendChild(shopkeeperWrap);
-
-  BIRDS.forEach((def, i) => {
-    container.appendChild(assetSlot(def, `bird-sprite bird-${i+1}`));
-  });
-
-  const grain = document.createElement('div');
-  grain.className = 'paper-grain-overlay';
-  grain.style.backgroundImage = `url('${assetUrl(PAPER_GRAIN.file)}')`;
-  container.appendChild(grain);
+  // the shopkeeper should render in front of whichever storefront is
+  // behind it but behind the walkers/cyclist crossing the street
+  container.insertBefore(stage, shopkeeperEl);
 }
 
 export function spotlightLocation(idx){
-  const activeKey = LOCATIONS[idx] && LOCATIONS[idx].key;
+  const loc = LOCATIONS[idx];
+  if (!loc) return;
+  const activeKey = loc.key;
+  const theme = THEMES[activeKey];
+
   Object.entries(storefrontSlots).forEach(([key, el]) => {
     el.classList.toggle('active', key === activeKey);
   });
 
-  // alternate shopkeeper variant by round, swap the <img> src directly
-  if (shopkeeperImg){
-    const def = SHOPKEEPERS[idx % SHOPKEEPERS.length];
-    if (shopkeeperImg.dataset.assetId !== def.id){
-      shopkeeperImg.dataset.assetId = def.id;
-      shopkeeperImg.src = assetUrl(def.file);
-      shopkeeperImg.alt = def.description;
-    }
-  }
-  if (shopkeeperWrap){
-    shopkeeperWrap.classList.remove('bounce');
-    void shopkeeperWrap.offsetWidth; // restart the one-shot animation
-    shopkeeperWrap.classList.add('bounce');
+  if (shopkeeperEl && theme){
+    shopkeeperEl.style.setProperty('--keeper-outfit', theme.keeperOutfit);
+    shopkeeperEl.classList.remove('bounce');
+    void shopkeeperEl.offsetWidth; // restart the one-shot animation
+    shopkeeperEl.classList.add('bounce');
   }
 }
 
 export function flashSpotlight(idx){
-  const activeKey = LOCATIONS[idx] && LOCATIONS[idx].key;
-  const el = storefrontSlots[activeKey];
+  const loc = LOCATIONS[idx];
+  if (!loc) return;
+  const el = storefrontSlots[loc.key];
   if (!el) return;
   el.classList.remove('flash');
   void el.offsetWidth;
