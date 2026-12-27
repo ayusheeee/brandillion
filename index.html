@@ -60,6 +60,22 @@
       radial-gradient(1px 1px at 85% 32%, #fff, transparent);
     opacity:.85;
   }
+
+  /* ---------- parallax cloud layers: drift at different speeds as you climb ---------- */
+  .cloud-layer{
+    position:absolute;
+    inset:0;
+    transition:transform 1300ms cubic-bezier(.2,.8,.2,1);
+    will-change:transform;
+  }
+  .cloud{
+    position:absolute;
+    border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(255,255,255,.8), rgba(255,255,255,0) 72%);
+  }
+  .cloud-layer.far{ opacity:.35; filter:blur(3px); }
+  .cloud-layer.mid{ opacity:.55; filter:blur(1.5px); }
+  .cloud-layer.near{ opacity:.8; filter:blur(.5px); }
   @keyframes panelIn{
     from{ opacity:0; transform:translateY(16px) scale(.98); }
     to{ opacity:1; transform:translateY(0) scale(1); }
@@ -69,7 +85,7 @@
     to{ opacity:1; transform:scale(1); }
   }
   @media (prefers-reduced-motion: reduce){
-    .panel, .gain, .stage{
+    .panel, .gain, .stage, .cloud-layer{
       animation:none !important;
       transition:none !important;
     }
@@ -358,6 +374,22 @@
 
 <div class="sky" id="sky">
   <div class="stars"></div>
+
+  <div class="cloud-layer far" id="cloudFar">
+    <div class="cloud" style="left:8%;  top:14%; width:160px; height:60px;"></div>
+    <div class="cloud" style="left:55%; top:22%; width:200px; height:70px;"></div>
+    <div class="cloud" style="left:78%; top:9%;  width:130px; height:50px;"></div>
+  </div>
+  <div class="cloud-layer mid" id="cloudMid">
+    <div class="cloud" style="left:18%; top:40%; width:190px; height:75px;"></div>
+    <div class="cloud" style="left:62%; top:48%; width:230px; height:85px;"></div>
+    <div class="cloud" style="left:40%; top:33%; width:150px; height:60px;"></div>
+  </div>
+  <div class="cloud-layer near" id="cloudNear">
+    <div class="cloud" style="left:4%;  top:68%; width:260px; height:100px;"></div>
+    <div class="cloud" style="left:48%; top:75%; width:300px; height:115px;"></div>
+    <div class="cloud" style="left:72%; top:62%; width:220px; height:90px;"></div>
+  </div>
 </div>
 
 <div class="layer-ladder" id="layerLadder"></div>
@@ -524,12 +556,30 @@
   const CLIMB_MIN = 10;
   const CLIMB_MAX = 64;
 
+  // sqrt scale spreads the climb across the whole sky instead of
+  // cramming troposphere/stratosphere/mesosphere into a sliver at
+  // the bottom (their real boundaries are tiny next to the exosphere).
+  function gamePctFor(total){
+    return Math.min(100, (Math.sqrt(total) / Math.sqrt(DISPLAY_MAX)) * 100);
+  }
   function positionPctFor(total){
-    // sqrt scale spreads the climb across the whole sky instead of
-    // cramming troposphere/stratosphere/mesosphere into a sliver at
-    // the bottom (their real boundaries are tiny next to the exosphere).
-    const gamePct = Math.min(100, (Math.sqrt(total) / Math.sqrt(DISPLAY_MAX)) * 100);
-    return CLIMB_MIN + (gamePct / 100) * (CLIMB_MAX - CLIMB_MIN);
+    return CLIMB_MIN + (gamePctFor(total) / 100) * (CLIMB_MAX - CLIMB_MIN);
+  }
+
+  // parallax: each sky layer drifts down (relative to the climbing
+  // card) by a different amount per % climbed, so near clouds sweep
+  // past faster than far ones — depth, driven by your progress.
+  const PARALLAX_LAYERS = [
+    { id:'cloudFar',  vhPerPct:0.22 },
+    { id:'cloudMid',  vhPerPct:0.42 },
+    { id:'cloudNear', vhPerPct:0.68 }
+  ];
+  function updateParallax(total){
+    const gamePct = gamePctFor(total);
+    PARALLAX_LAYERS.forEach(layer => {
+      const el = document.getElementById(layer.id);
+      if (el) el.style.transform = `translateY(${gamePct * layer.vhPerPct}vh)`;
+    });
   }
 
   function updateHud(){
@@ -540,6 +590,7 @@
     document.getElementById('hudRound').textContent = answeredCount() + ' / 8';
 
     stage.style.bottom = positionPctFor(total) + '%';
+    updateParallax(total);
 
     if (total > lastClimbTotal){
       stage.classList.add('climbing');
@@ -675,6 +726,7 @@ Respond with ONLY this JSON shape: {"valid": boolean, "normalized": string, "rar
     clearTimers();
     stage.classList.remove('centered');
     stage.style.bottom = positionPctFor(currentTotal()) + '%';
+    updateParallax(currentTotal());
     const cat = todaysCategories[idx];
     let secondsLeft = 5;
 
