@@ -4,7 +4,14 @@
 
 .town{
   position:fixed; inset:0; z-index:0; overflow:hidden;
-  background:var(--cream); /* shows through until backdrop-sky.jpg exists */
+  /* open, spacious sky as the primary backdrop — reliable at every
+     viewport size, unlike cropping a tall portrait photo to fill the
+     whole screen (confirmed by an actual screenshot: that crammed a
+     tree branch across the entire frame). The illustrated village
+     band from backdrop-sky.jpg sits on top of this as a smaller,
+     deliberately-cropped strip (see .backdrop-layer below), not as
+     the full-bleed background. */
+  background:linear-gradient(to bottom, var(--sky-blue) 0%, #cfe8f5 42%, var(--cream) 100%);
 }
 
 .asset-img{ width:100%; height:100%; object-fit:cover; display:block; object-position:center; }
@@ -31,7 +38,22 @@
    only ever shows a ~40% vertical slice of it — centering the crop
    keeps that slice on the village instead of the tree branch, which
    an earlier top-biased override accidentally cropped into. */
-.backdrop-layer{ position:absolute; inset:0; z-index:0; }
+/* a glimpse of the distant village, not the whole-screen backdrop.
+   Fixed vh-based box (not inset:0) so the crop window is the same
+   shape on every device instead of depending on viewport aspect
+   ratio — object-position then reliably lands on the village band
+   of the source image rather than the tree branch above it or the
+   flowers below it. */
+.backdrop-layer{
+  position:absolute; left:0; right:0; top:4%; z-index:0;
+  height:20vw; /* vw, not vh: keeps the crop window's shape (and
+    therefore which part of the source image is visible) identical
+    across every viewport, instead of varying with screen aspect ratio */
+  opacity:.9;
+  -webkit-mask-image:radial-gradient(ellipse 70% 75% at 38% 48%, black 48%, transparent 88%);
+  mask-image:radial-gradient(ellipse 70% 75% at 38% 48%, black 48%, transparent 88%);
+}
+.backdrop-layer .asset-img{ object-position:50% 54%; }
 
 /* clouds: genuinely transparent, drifting slowly and continuously */
 .cloud-sprite{
