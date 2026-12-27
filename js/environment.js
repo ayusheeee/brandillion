@@ -143,13 +143,30 @@ export function initEnvironment(container){
 }
 
 export function spotlightLocation(idx){
-  const activeKey = LOCATIONS[idx] && LOCATIONS[idx].key;
-  Object.entries(storefrontSlots).forEach(([key, el]) => {
-    el.classList.toggle('active', key === activeKey);
+  // All six shops stay visible as one street. idx's shop steps
+  // forward (active); earlier ones settle to fully-lit (visited);
+  // later ones stay small and dim (not reached yet). Calling this
+  // with an out-of-range idx (e.g. TOTAL_ROUNDS, once all rounds are
+  // answered) marks every shop visited and none active — used for
+  // the results screen so the whole street reads as "complete".
+  LOCATIONS.forEach((loc, i) => {
+    const el = storefrontSlots[loc.key];
+    if (!el) return;
+    el.classList.toggle('active', i === idx);
+    el.classList.toggle('visited', i < idx);
   });
 
+  const activeKey = LOCATIONS[idx] && LOCATIONS[idx].key;
+  const activeEl = activeKey ? storefrontSlots[activeKey] : null;
+  if (shopkeeperWrap && activeEl){
+    const stageRect = activeEl.parentElement.getBoundingClientRect();
+    const shopRect = activeEl.getBoundingClientRect();
+    const left = (shopRect.left - stageRect.left) + shopRect.width * 0.82;
+    shopkeeperWrap.style.left = `${left}px`;
+  }
+
   if (shopkeeperImg){
-    const def = SHOPKEEPERS[idx % SHOPKEEPERS.length];
+    const def = SHOPKEEPERS[Math.max(0, idx) % SHOPKEEPERS.length];
     if (shopkeeperImg.dataset.assetId !== def.id){
       shopkeeperImg.dataset.assetId = def.id;
       shopkeeperImg.src = assetUrl(def.file);

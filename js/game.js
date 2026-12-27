@@ -242,6 +242,7 @@ function shareText(total, standing){
 async function showResults(){
   stopCountdown();
   await transitionOut(gameplayArea);
+  spotlightLocation(TOTAL_ROUNDS); // settle the whole street: every shop lit, none mid-focus
 
   const total = currentTotal();
   const standing = classifyStanding(total);
